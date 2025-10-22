@@ -1,14 +1,12 @@
 <?php
 session_start();
+require_once 'app/middleware/AuthMiddleware.php';
 
-// Verificar se veio com parâmetro de tipo
-$tipo_usuario = isset($_GET['tipo']) ? $_GET['tipo'] : '';
+// Verificar autenticação
+AuthMiddleware::requireAuth();
 
-// Se não tiver tipo, redirecionar para login
-if (empty($tipo_usuario)) {
-    header('Location: login.php');
-    exit;
-}
+// Obter dados do usuário da sessão
+$tipo_usuario = $_SESSION['user_role'] ?? 'operador';
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -27,7 +25,7 @@ if (empty($tipo_usuario)) {
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark hero-gradient">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="dashboard.php?tipo=<?= $tipo_usuario ?>">
+            <a class="navbar-brand fw-bold" href="dashboard.php">
                 <img src="assets/images/logo-pmrcrj.png" alt="Logo Prefeitura Municipal de Rio Claro" height="32" class="me-2" onerror="this.style.display='none'">
                 E-SIC Rio Claro
             </a>
@@ -37,24 +35,24 @@ if (empty($tipo_usuario)) {
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link active" href="dashboard.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link active" href="dashboard.php">
                             <i class="bi bi-house"></i> Dashboard
                         </a>
                     </li>
                     <?php if ($tipo_usuario !== 'anonimo'): ?>
                         <li class="nav-item">
-                            <a class="nav-link" href="novo-pedido-v2.php?tipo=<?= $tipo_usuario ?>">
+                            <a class="nav-link" href="novo-pedido-v2.php">
                                 <i class="bi bi-plus-circle"></i> Novo Pedido
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" href="acompanhar-v2.php?tipo=<?= $tipo_usuario ?>">
+                            <a class="nav-link" href="acompanhar-v2.php">
                                 <i class="bi bi-search"></i> Acompanhar
                             </a>
                         </li>
                     <?php endif; ?>
                     <li class="nav-item">
-                        <a class="nav-link" href="transparencia.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link" href="transparencia.php">
                             <i class="bi bi-eye"></i> Transparência
                         </a>
                     </li>
@@ -64,10 +62,10 @@ if (empty($tipo_usuario)) {
                                 <i class="bi bi-gear"></i> Gerenciar
                             </a>
                             <ul class="dropdown-menu">
-                                <li><a class="dropdown-item" href="admin-pedidos.php?tipo=<?= $tipo_usuario ?>"><i class="bi bi-file-text"></i> Pedidos</a></li>
+                                <li><a class="dropdown-item" href="admin-pedidos.php"><i class="bi bi-file-text"></i> Pedidos</a></li>
                                 <?php if ($tipo_usuario === 'administrador'): ?>
-                                    <li><a class="dropdown-item" href="admin-usuarios.php?tipo=<?= $tipo_usuario ?>"><i class="bi bi-people"></i> Usuários</a></li>
-                                    <li><a class="dropdown-item" href="admin-relatorios.php?tipo=<?= $tipo_usuario ?>"><i class="bi bi-bar-chart"></i> Relatórios</a></li>
+                                    <li><a class="dropdown-item" href="admin-usuarios.php"><i class="bi bi-people"></i> Usuários</a></li>
+                                    <li><a class="dropdown-item" href="admin-relatorios.php"><i class="bi bi-bar-chart"></i> Relatórios</a></li>
                                 <?php endif; ?>
                             </ul>
                         </li>
@@ -188,7 +186,7 @@ if (empty($tipo_usuario)) {
                             <i class="bi bi-plus-circle text-primary mb-3" style="font-size: 3rem;"></i>
                             <h5 class="card-title">Nova Solicitação</h5>
                             <p class="card-text">Faça uma nova solicitação de informações públicas conforme a Lei de Acesso à Informação (LAI).</p>
-                            <a href="novo-pedido-v2.php?tipo=<?= $tipo_usuario ?>" class="btn btn-primary">
+                            <a href="novo-pedido-v2.php" class="btn btn-primary">
                                 <i class="bi bi-plus"></i> Fazer Solicitação
                             </a>
                         </div>
@@ -200,7 +198,7 @@ if (empty($tipo_usuario)) {
                             <i class="bi bi-search text-info mb-3" style="font-size: 3rem;"></i>
                             <h5 class="card-title">Acompanhar Pedido</h5>
                             <p class="card-text">Consulte o andamento da sua solicitação usando o número do protocolo e seu CPF ou CNPJ.</p>
-                            <a href="acompanhar-v2.php?tipo=<?= $tipo_usuario ?>" class="btn btn-outline-success">
+                            <a href="acompanhar-v2.php" class="btn btn-outline-success">
                                 <i class="bi bi-search"></i> Acompanhar
                             </a>
                         </div>
@@ -214,7 +212,7 @@ if (empty($tipo_usuario)) {
                         <i class="bi bi-eye text-success mb-3" style="font-size: 3rem;"></i>
                         <h5 class="card-title">Portal da Transparência</h5>
                         <p class="card-text">Acesse informações sobre gastos públicos, contratos e dados da administração municipal.</p>
-                        <a href="transparencia.php?tipo=<?= $tipo_usuario ?>" class="btn btn-outline-success">
+                        <a href="transparencia.php" class="btn btn-outline-success">
                             <i class="bi bi-eye"></i> Ver Transparência
                         </a>
                     </div>
@@ -228,7 +226,7 @@ if (empty($tipo_usuario)) {
                             <i class="bi bi-file-text text-warning mb-3" style="font-size: 3rem;"></i>
                             <h5 class="card-title">Gerenciar Pedidos</h5>
                             <p class="card-text">Visualize e gerencie as solicitações de informações dos cidadãos.</p>
-                            <a href="admin-pedidos.php?tipo=<?= $tipo_usuario ?>" class="btn btn-outline-warning">
+                            <a href="admin-pedidos.php" class="btn btn-outline-warning">
                                 <i class="bi bi-file-text"></i> Gerenciar
                             </a>
                         </div>
@@ -241,7 +239,7 @@ if (empty($tipo_usuario)) {
                             <i class="bi bi-bar-chart text-danger mb-3" style="font-size: 3rem;"></i>
                             <h5 class="card-title">Relatórios</h5>
                             <p class="card-text">Acesse relatórios e estatísticas do sistema E-SIC.</p>
-                            <a href="admin-relatorios.php?tipo=<?= $tipo_usuario ?>" class="btn btn-outline-danger">
+                            <a href="admin-relatorios.php" class="btn btn-outline-danger">
                                 <i class="bi bi-bar-chart"></i> Relatórios
                             </a>
                         </div>
@@ -253,7 +251,7 @@ if (empty($tipo_usuario)) {
                             <i class="bi bi-people text-info mb-3" style="font-size: 3rem;"></i>
                             <h5 class="card-title">Gerenciar Usuários</h5>
                             <p class="card-text">Administre usuários do sistema e permissões de acesso.</p>
-                            <a href="admin-usuarios.php?tipo=<?= $tipo_usuario ?>" class="btn btn-outline-info">
+                            <a href="admin-usuarios.php" class="btn btn-outline-info">
                                 <i class="bi bi-people"></i> Usuários
                             </a>
                         </div>

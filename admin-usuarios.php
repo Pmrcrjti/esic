@@ -1,15 +1,12 @@
 <?php
 session_start();
 
-// Verificar se é administrador
-$tipo_usuario = isset($_GET['tipo']) ? $_GET['tipo'] : '';
-if ($tipo_usuario !== 'administrador') {
-    header('Location: login.php');
-    exit;
-}
-
 // Incluir dependências
 require_once 'app/config/Database.php';
+require_once 'app/middleware/AuthMiddleware.php';
+
+// Verificar autenticação e se é administrador
+AuthMiddleware::requireAdmin();
 
 try {
     $db = Database::getInstance();
@@ -51,20 +48,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     try {
         $nome = trim($_POST['nome']);
         $email = trim($_POST['email']);
+        $cpf = isset($_POST['cpf']) ? preg_replace('/[^0-9]/', '', $_POST['cpf']) : null;
         $senha = password_hash($_POST['senha'], PASSWORD_DEFAULT);
         $perfil = $_POST['perfil'];
         $orgao_id = $_POST['orgao_id'];
         $telefone = trim($_POST['telefone'] ?? '');
 
-        $stmt = $pdo->prepare("
-            INSERT INTO usuarios (nome, email, senha, perfil, orgao_id, telefone, ativo, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, 1, NOW())
-        ");
+        // Verificar se email já existe
+        $stmt = $pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE email = ?");
+        $stmt->execute([$email]);
+        if ($stmt->fetchColumn() > 0) {
+            $error_message = "Este e-mail já está cadastrado no sistema.";
+        }
+        // Verificar se CPF já existe (se informado)
+        elseif ($cpf) {
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE cpf = ?");
+            $stmt->execute([$cpf]);
+            if ($stmt->fetchColumn() > 0) {
+                $error_message = "Este CPF já está cadastrado no sistema.";
+            }
+        }
 
-        if ($stmt->execute([$nome, $email, $senha, $perfil, $orgao_id, $telefone])) {
-            $_SESSION['success_message'] = "Usuário criado com sucesso!";
-            header('Location: admin-usuarios.php?tipo=administrador');
-            exit;
+        // Se não houver erros, inserir usuário
+        if (!isset($error_message)) {
+            $stmt = $pdo->prepare("
+                INSERT INTO usuarios (nome, email, cpf, senha, perfil, orgao_id, telefone, ativo, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW())
+            ");
+
+            if ($stmt->execute([$nome, $email, $cpf, $senha, $perfil, $orgao_id, $telefone])) {
+                $_SESSION['success_message'] = "Usuário criado com sucesso!";
+                header('Location: admin-usuarios.php');
+                exit;
+            }
         }
     } catch (Exception $e) {
         $error_message = "Erro ao criar usuário: " . $e->getMessage();
@@ -96,7 +112,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $_SESSION['success_message'] = "Usuário excluído com sucesso!";
                 break;
         }
-        header('Location: admin-usuarios.php?tipo=administrador');
+        header('Location: admin-usuarios.php');
         exit;
     } catch (Exception $e) {
         $error_message = "Erro ao processar ação: " . $e->getMessage();
@@ -139,7 +155,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark hero-gradient">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="dashboard.php?tipo=<?= $tipo_usuario ?>">
+            <a class="navbar-brand fw-bold" href="dashboard.php">
                 <img src="assets/images/logo-rioclaro.svg" alt="Logo Rio Claro" height="32" class="me-2" onerror="this.style.display='none'">
                 E-SIC Admin
             </a>
@@ -149,34 +165,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="dashboard.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link" href="dashboard.php">
                             <i class="bi bi-speedometer2"></i> Dashboard
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="admin-pedidos.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link" href="admin-pedidos.php">
                             <i class="bi bi-file-earmark-text"></i> Pedidos
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="admin-usuarios.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link active" href="admin-usuarios.php">
                             <i class="bi bi-people"></i> Usuários
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="admin-relatorios.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link" href="admin-relatorios.php">
                             <i class="bi bi-graph-up"></i> Relatórios
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="admin-configuracoes.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link" href="admin-configuracoes.php">
                             <i class="bi bi-gear"></i> Configurações
                         </a>
                     </li>
                 </ul>
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link" href="index.php">
+                        <a class="nav-link" href="logout.php">
                             <i class="bi bi-box-arrow-right"></i> Sair
                         </a>
                     </li>
@@ -401,13 +417,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                         </div>
                         <div class="row">
                             <div class="col-md-6 mb-3">
+                                <label for="cpf" class="form-label">CPF</label>
+                                <input type="text" class="form-control" id="cpf" name="cpf" maxlength="14" placeholder="000.000.000-00">
+                                <small class="text-muted">Opcional</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="telefone" class="form-label">Telefone</label>
+                                <input type="tel" class="form-control" id="telefone" name="telefone" placeholder="(00) 00000-0000">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
                                 <label for="senha" class="form-label">Senha <span class="text-danger">*</span></label>
                                 <input type="password" class="form-control" id="senha" name="senha" required minlength="6">
                                 <small class="text-muted">Mínimo de 6 caracteres</small>
                             </div>
                             <div class="col-md-6 mb-3">
-                                <label for="telefone" class="form-label">Telefone</label>
-                                <input type="tel" class="form-control" id="telefone" name="telefone">
+                                <label for="orgao_id" class="form-label">Órgão/Setor <span class="text-danger">*</span></label>
+                                <select class="form-select" id="orgao_id" name="orgao_id" required>
+                                    <option value="">Selecione...</option>
+                                    <?php foreach ($orgaos as $orgao): ?>
+                                        <option value="<?= $orgao['id'] ?>"><?= htmlspecialchars($orgao['nome']) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
                             </div>
                         </div>
                         <div class="row">
@@ -420,15 +452,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                                     <option value="consulta">Consulta</option>
                                 </select>
                                 <small class="text-muted">Administrador: acesso total | Operador: gerenciar pedidos | Consulta: apenas visualizar</small>
-                            </div>
-                            <div class="col-md-6 mb-3">
-                                <label for="orgao_id" class="form-label">Órgão/Setor <span class="text-danger">*</span></label>
-                                <select class="form-select" id="orgao_id" name="orgao_id" required>
-                                    <option value="">Selecione...</option>
-                                    <?php foreach ($orgaos as $orgao): ?>
-                                        <option value="<?= $orgao['id'] ?>"><?= htmlspecialchars($orgao['nome']) ?></option>
-                                    <?php endforeach; ?>
-                                </select>
                             </div>
                         </div>
                         <div class="alert alert-info mb-0">
@@ -448,6 +471,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Máscara de CPF
+        document.getElementById('cpf').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                e.target.value = value;
+            }
+        });
+
+        // Máscara de Telefone
+        document.getElementById('telefone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                value = value.replace(/(\d{2})(\d)/, '($1) $2');
+                value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                e.target.value = value;
+            }
+        });
+    </script>
 </body>
 
 </html>

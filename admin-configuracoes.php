@@ -1,13 +1,10 @@
 <?php
 session_start();
 require_once 'app/config/Database.php';
+require_once 'app/middleware/AuthMiddleware.php';
 
-// Verificar permissão de administrador
-$tipo_usuario = $_GET['tipo'] ?? '';
-if ($tipo_usuario !== 'administrador') {
-    header('Location: login.php');
-    exit;
-}
+// Verificar autenticação e se é administrador
+AuthMiddleware::requireAdmin();
 
 try {
     $db = Database::getInstance();

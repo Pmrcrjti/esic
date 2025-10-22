@@ -1,15 +1,12 @@
 <?php
 session_start();
 
-// Verificar se é administrador
-$tipo_usuario = isset($_GET['tipo']) ? $_GET['tipo'] : '';
-if ($tipo_usuario !== 'administrador' && $tipo_usuario !== 'funcionario') {
-    header('Location: login.php');
-    exit;
-}
-
 // Incluir dependências
 require_once 'app/config/Database.php';
+require_once 'app/middleware/AuthMiddleware.php';
+
+// Verificar autenticação (admin ou operador)
+AuthMiddleware::requireAuth();
 
 try {
     $db = Database::getInstance();
@@ -98,7 +95,7 @@ try {
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark hero-gradient">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="dashboard.php?tipo=<?= $tipo_usuario ?>">
+            <a class="navbar-brand fw-bold" href="dashboard.php">
                 <img src="assets/images/logo-rioclaro.svg" alt="Logo Rio Claro" height="32" class="me-2" onerror="this.style.display='none'">
                 E-SIC Admin
             </a>
@@ -108,34 +105,34 @@ try {
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
-                        <a class="nav-link" href="dashboard.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link" href="dashboard.php">
                             <i class="bi bi-speedometer2"></i> Dashboard
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link active" href="admin-pedidos.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link active" href="admin-pedidos.php">
                             <i class="bi bi-file-earmark-text"></i> Pedidos
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="admin-usuarios.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link" href="admin-usuarios.php">
                             <i class="bi bi-people"></i> Usuários
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="admin-relatorios.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link" href="admin-relatorios.php">
                             <i class="bi bi-graph-up"></i> Relatórios
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="admin-configuracoes.php?tipo=<?= $tipo_usuario ?>">
+                        <a class="nav-link" href="admin-configuracoes.php">
                             <i class="bi bi-gear"></i> Configurações
                         </a>
                     </li>
                 </ul>
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link" href="index.php">
+                        <a class="nav-link" href="logout.php">
                             <i class="bi bi-box-arrow-right"></i> Sair
                         </a>
                     </li>
