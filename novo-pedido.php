@@ -15,7 +15,7 @@ try {
     $db = Database::getInstance();
     
     // Buscar órgãos ativos para o select
-    $orgaos = $db->select("SELECT id, nome, sigla FROM orgaos_setores WHERE ativo = 1 ORDER BY ordem_exibicao, nome");
+    $orgaos = $db->select("SELECT id, nome, sigla FROM orgaos WHERE ativo = 1 ORDER BY ordem_exibicao, nome");
     
 } catch (Exception $e) {
     $error_message = "Erro ao carregar dados: " . $e->getMessage();

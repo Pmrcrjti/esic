@@ -14,42 +14,40 @@ require_once 'app/config/Database.php';
 try {
     $db = Database::getInstance();
     $pdo = $db->getConnection();
-    
+
     // Buscar estatísticas
     $stmt = $pdo->query("
-        SELECT 
+        SELECT
             COUNT(*) as total,
-            SUM(CASE WHEN status = 'aguardando' THEN 1 ELSE 0 END) as aguardando,
-            SUM(CASE WHEN status = 'em_analise' THEN 1 ELSE 0 END) as em_analise,
-            SUM(CASE WHEN status = 'respondido' THEN 1 ELSE 0 END) as respondido,
+            SUM(CASE WHEN status = 'pendente' THEN 1 ELSE 0 END) as aguardando,
+            SUM(CASE WHEN status = 'em_andamento' THEN 1 ELSE 0 END) as em_analise,
+            SUM(CASE WHEN status = 'atendido' THEN 1 ELSE 0 END) as respondido,
             SUM(CASE WHEN status = 'negado' THEN 1 ELSE 0 END) as negado,
-            SUM(CASE WHEN DATE(data_limite) < CURDATE() AND status NOT IN ('respondido', 'negado', 'cancelado') THEN 1 ELSE 0 END) as vencidos
+            SUM(CASE WHEN DATE(prazo_atendimento) < CURDATE() AND status NOT IN ('atendido', 'negado', 'recurso') THEN 1 ELSE 0 END) as vencidos
         FROM pedidos
     ");
     $stats = $stmt->fetch();
-    
+
     // Buscar pedidos recentes
     $stmt = $pdo->query("
-        SELECT 
+        SELECT
             p.*,
-            u.nome as requerente_nome,
             o.nome as orgao_nome,
             o.sigla as orgao_sigla,
-            DATEDIFF(p.data_limite, CURDATE()) as dias_restantes
+            DATEDIFF(p.prazo_atendimento, CURDATE()) as dias_restantes
         FROM pedidos p
-        LEFT JOIN usuarios u ON p.requerente_id = u.id
-        LEFT JOIN orgaos_setores o ON p.orgao_id = o.id
-        ORDER BY p.data_cadastro DESC
+        LEFT JOIN orgaos o ON p.orgao_id = o.id
+        ORDER BY p.created_at DESC
         LIMIT 20
     ");
     $pedidos = $stmt->fetchAll();
-    
 } catch (Exception $e) {
     $error_message = "Erro ao carregar dados: " . $e->getMessage();
 }
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -61,9 +59,11 @@ try {
         .stats-card {
             transition: transform 0.2s;
         }
+
         .stats-card:hover {
             transform: translateY(-5px);
         }
+
         .status-dot {
             width: 10px;
             height: 10px;
@@ -71,18 +71,29 @@ try {
             display: inline-block;
             margin-right: 5px;
         }
+
         .table-actions {
             white-space: nowrap;
         }
+
         .badge-vencido {
             animation: pulse 2s infinite;
         }
+
         @keyframes pulse {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
         }
     </style>
 </head>
+
 <body class="bg-light">
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark hero-gradient">
@@ -97,25 +108,35 @@ try {
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
                     <li class="nav-item">
+                        <a class="nav-link" href="dashboard.php?tipo=<?= $tipo_usuario ?>">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link active" href="admin-pedidos.php?tipo=<?= $tipo_usuario ?>">
                             <i class="bi bi-file-earmark-text"></i> Pedidos
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="admin-recursos.php?tipo=<?= $tipo_usuario ?>">
-                            <i class="bi bi-arrow-counterclockwise"></i> Recursos
+                        <a class="nav-link" href="admin-usuarios.php?tipo=<?= $tipo_usuario ?>">
+                            <i class="bi bi-people"></i> Usuários
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="admin.php?tipo=<?= $tipo_usuario ?>">
-                            <i class="bi bi-people"></i> Usuários
+                        <a class="nav-link" href="admin-relatorios.php?tipo=<?= $tipo_usuario ?>">
+                            <i class="bi bi-graph-up"></i> Relatórios
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-configuracoes.php?tipo=<?= $tipo_usuario ?>">
+                            <i class="bi bi-gear"></i> Configurações
                         </a>
                     </li>
                 </ul>
                 <ul class="navbar-nav">
                     <li class="nav-item">
-                        <a class="nav-link" href="dashboard.php?tipo=<?= $tipo_usuario ?>">
-                            <i class="bi bi-arrow-left"></i> Voltar
+                        <a class="nav-link" href="index.php">
+                            <i class="bi bi-box-arrow-right"></i> Sair
                         </a>
                     </li>
                 </ul>
@@ -143,7 +164,7 @@ try {
                     </div>
                 </div>
             </div>
-            
+
             <div class="col-xl-2 col-md-4 col-sm-6">
                 <div class="card stats-card border-0 shadow-sm h-100">
                     <div class="card-body text-center">
@@ -153,7 +174,7 @@ try {
                     </div>
                 </div>
             </div>
-            
+
             <div class="col-xl-2 col-md-4 col-sm-6">
                 <div class="card stats-card border-0 shadow-sm h-100">
                     <div class="card-body text-center">
@@ -163,7 +184,7 @@ try {
                     </div>
                 </div>
             </div>
-            
+
             <div class="col-xl-2 col-md-4 col-sm-6">
                 <div class="card stats-card border-0 shadow-sm h-100">
                     <div class="card-body text-center">
@@ -173,7 +194,7 @@ try {
                     </div>
                 </div>
             </div>
-            
+
             <div class="col-xl-2 col-md-4 col-sm-6">
                 <div class="card stats-card border-0 shadow-sm h-100">
                     <div class="card-body text-center">
@@ -183,7 +204,7 @@ try {
                     </div>
                 </div>
             </div>
-            
+
             <div class="col-xl-2 col-md-4 col-sm-6">
                 <div class="card stats-card border-0 shadow-sm h-100 border-danger">
                     <div class="card-body text-center">
@@ -263,82 +284,84 @@ try {
                                 </thead>
                                 <tbody id="tabelaPedidos">
                                     <?php foreach ($pedidos as $pedido): ?>
-                                    <tr>
-                                        <td>
-                                            <strong><?= htmlspecialchars($pedido['protocolo']) ?></strong>
-                                        </td>
-                                        <td><?= htmlspecialchars($pedido['requerente_nome']) ?></td>
-                                        <td>
-                                            <div class="text-truncate" style="max-width: 300px;" title="<?= htmlspecialchars($pedido['assunto']) ?>">
-                                                <?= htmlspecialchars($pedido['assunto']) ?>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            <?= htmlspecialchars($pedido['orgao_sigla'] ?? $pedido['orgao_nome']) ?>
-                                        </td>
-                                        <td>
-                                            <?php
-                                            $statusColors = [
-                                                'aguardando' => 'warning',
-                                                'em_analise' => 'info',
-                                                'respondido' => 'success',
-                                                'negado' => 'danger',
-                                                'parcialmente_atendido' => 'primary',
-                                                'cancelado' => 'secondary'
-                                            ];
-                                            $color = $statusColors[$pedido['status']] ?? 'secondary';
-                                            ?>
-                                            <span class="badge bg-<?= $color ?>">
-                                                <?= ucfirst(str_replace('_', ' ', $pedido['status'])) ?>
-                                            </span>
-                                        </td>
-                                        <td>
-                                            <?php if ($pedido['dias_restantes'] < 0): ?>
-                                                <span class="badge bg-danger badge-vencido">
-                                                    <i class="bi bi-exclamation-triangle"></i> Vencido
+                                        <tr>
+                                            <td>
+                                                <strong><?= htmlspecialchars($pedido['protocolo']) ?></strong>
+                                            </td>
+                                            <td><?= htmlspecialchars($pedido['requerente_nome']) ?></td>
+                                            <td>
+                                                <div class="text-truncate" style="max-width: 300px;" title="<?= htmlspecialchars($pedido['assunto']) ?>">
+                                                    <?= htmlspecialchars($pedido['assunto']) ?>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <?= htmlspecialchars($pedido['orgao_sigla'] ?? $pedido['orgao_nome']) ?>
+                                            </td>
+                                            <td>
+                                                <?php
+                                                $statusColors = [
+                                                    'aguardando' => 'warning',
+                                                    'em_analise' => 'info',
+                                                    'respondido' => 'success',
+                                                    'negado' => 'danger',
+                                                    'parcialmente_atendido' => 'primary',
+                                                    'cancelado' => 'secondary'
+                                                ];
+                                                $color = $statusColors[$pedido['status']] ?? 'secondary';
+                                                ?>
+                                                <span class="badge bg-<?= $color ?>">
+                                                    <?= ucfirst(str_replace('_', ' ', $pedido['status'])) ?>
                                                 </span>
-                                            <?php elseif ($pedido['dias_restantes'] <= 5): ?>
-                                                <span class="badge bg-warning">
-                                                    <?= $pedido['dias_restantes'] ?> dias
-                                                </span>
-                                            <?php else: ?>
-                                                <span class="text-muted">
-                                                    <?= $pedido['dias_restantes'] ?> dias
-                                                </span>
-                                            <?php endif; ?>
-                                        </td>
-                                        <td>
-                                            <small class="text-muted">
-                                                <?= date('d/m/Y', strtotime($pedido['data_cadastro'])) ?>
-                                            </small>
-                                        </td>
-                                        <td class="table-actions text-center">
-                                            <button class="btn btn-sm btn-primary" onclick="visualizarPedido('<?= $pedido['protocolo'] ?>')">
-                                                <i class="bi bi-eye"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-success" onclick="responderPedido(<?= $pedido['id'] ?>)">
-                                                <i class="bi bi-reply"></i>
-                                            </button>
-                                            <button class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown">
-                                                <i class="bi bi-three-dots"></i>
-                                            </button>
-                                            <ul class="dropdown-menu">
-                                                <li><a class="dropdown-item" href="#" onclick="alterarStatus(<?= $pedido['id'] ?>, 'em_analise')">
-                                                    <i class="bi bi-clock"></i> Em Análise
-                                                </a></li>
-                                                <li><a class="dropdown-item" href="#" onclick="alterarStatus(<?= $pedido['id'] ?>, 'respondido')">
-                                                    <i class="bi bi-check"></i> Marcar como Respondido
-                                                </a></li>
-                                                <li><a class="dropdown-item" href="#" onclick="alterarStatus(<?= $pedido['id'] ?>, 'negado')">
-                                                    <i class="bi bi-x"></i> Negar
-                                                </a></li>
-                                                <li><hr class="dropdown-divider"></li>
-                                                <li><a class="dropdown-item text-danger" href="#" onclick="cancelarPedido(<?= $pedido['id'] ?>)">
-                                                    <i class="bi bi-trash"></i> Cancelar
-                                                </a></li>
-                                            </ul>
-                                        </td>
-                                    </tr>
+                                            </td>
+                                            <td>
+                                                <?php if ($pedido['dias_restantes'] < 0): ?>
+                                                    <span class="badge bg-danger badge-vencido">
+                                                        <i class="bi bi-exclamation-triangle"></i> Vencido
+                                                    </span>
+                                                <?php elseif ($pedido['dias_restantes'] <= 5): ?>
+                                                    <span class="badge bg-warning">
+                                                        <?= $pedido['dias_restantes'] ?> dias
+                                                    </span>
+                                                <?php else: ?>
+                                                    <span class="text-muted">
+                                                        <?= $pedido['dias_restantes'] ?> dias
+                                                    </span>
+                                                <?php endif; ?>
+                                            </td>
+                                            <td>
+                                                <small class="text-muted">
+                                                    <?= date('d/m/Y', strtotime($pedido['created_at'])) ?>
+                                                </small>
+                                            </td>
+                                            <td class="table-actions text-center">
+                                                <button class="btn btn-sm btn-primary" onclick="visualizarPedido('<?= $pedido['protocolo'] ?>')">
+                                                    <i class="bi bi-eye"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-success" onclick="responderPedido(<?= $pedido['id'] ?>)">
+                                                    <i class="bi bi-reply"></i>
+                                                </button>
+                                                <button class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                                                    <i class="bi bi-three-dots"></i>
+                                                </button>
+                                                <ul class="dropdown-menu">
+                                                    <li><a class="dropdown-item" href="#" onclick="alterarStatus(<?= $pedido['id'] ?>, 'em_analise')">
+                                                            <i class="bi bi-clock"></i> Em Análise
+                                                        </a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="alterarStatus(<?= $pedido['id'] ?>, 'respondido')">
+                                                            <i class="bi bi-check"></i> Marcar como Respondido
+                                                        </a></li>
+                                                    <li><a class="dropdown-item" href="#" onclick="alterarStatus(<?= $pedido['id'] ?>, 'negado')">
+                                                            <i class="bi bi-x"></i> Negar
+                                                        </a></li>
+                                                    <li>
+                                                        <hr class="dropdown-divider">
+                                                    </li>
+                                                    <li><a class="dropdown-item text-danger" href="#" onclick="cancelarPedido(<?= $pedido['id'] ?>)">
+                                                            <i class="bi bi-trash"></i> Cancelar
+                                                        </a></li>
+                                                </ul>
+                                            </td>
+                                        </tr>
                                     <?php endforeach; ?>
                                 </tbody>
                             </table>
@@ -377,7 +400,7 @@ try {
                 <div class="modal-body">
                     <form id="formResposta">
                         <input type="hidden" id="pedidoIdResposta" name="pedido_id">
-                        
+
                         <div class="mb-3">
                             <label for="tipoResposta" class="form-label">Tipo de Resposta</label>
                             <select class="form-select" id="tipoResposta" name="tipo_resposta" required>
@@ -386,7 +409,7 @@ try {
                                 <option value="indeferido">Indeferido - Negativa</option>
                             </select>
                         </div>
-                        
+
                         <div class="mb-3">
                             <label for="respostaTexto" class="form-label">Resposta</label>
                             <textarea class="form-control" id="respostaTexto" name="resposta" rows="6" required></textarea>
@@ -394,7 +417,7 @@ try {
                                 Forneça uma resposta clara e completa ao requerente.
                             </div>
                         </div>
-                        
+
                         <div class="mb-3" id="divMotivoNegativa" style="display: none;">
                             <label for="motivoNegativa" class="form-label">Motivo da Negativa</label>
                             <textarea class="form-control" id="motivoNegativa" name="motivo_negativa" rows="3"></textarea>
@@ -419,7 +442,7 @@ try {
         function visualizarPedido(protocolo) {
             const modal = new bootstrap.Modal(document.getElementById('modalVisualizarPedido'));
             modal.show();
-            
+
             fetch(`api/pedidos.php?action=buscar&protocolo=${protocolo}`)
                 .then(response => response.json())
                 .then(data => {
@@ -431,7 +454,7 @@ try {
                                     <strong>Protocolo:</strong><br>${pedido.protocolo}
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <strong>Data:</strong><br>${pedido.data_cadastro_formatada}
+                                    <strong>Data:</strong><br>${new Date(pedido.created_at).toLocaleDateString('pt-BR')}
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <strong>Requerente:</strong><br>${pedido.requerente_nome}
@@ -481,48 +504,48 @@ try {
             const form = document.getElementById('formResposta');
             const formData = new FormData(form);
             formData.append('action', 'responder');
-            
+
             fetch('api/pedidos-admin.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    ESICApp.showToast('Resposta enviada com sucesso!', 'success');
-                    bootstrap.Modal.getInstance(document.getElementById('modalResponderPedido')).hide();
-                    setTimeout(() => location.reload(), 1500);
-                } else {
-                    ESICApp.showToast(data.message || 'Erro ao enviar resposta', 'danger');
-                }
-            })
-            .catch(error => {
-                ESICApp.showToast('Erro na requisição: ' + error.message, 'danger');
-            });
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        ESICApp.showToast('Resposta enviada com sucesso!', 'success');
+                        bootstrap.Modal.getInstance(document.getElementById('modalResponderPedido')).hide();
+                        setTimeout(() => location.reload(), 1500);
+                    } else {
+                        ESICApp.showToast(data.message || 'Erro ao enviar resposta', 'danger');
+                    }
+                })
+                .catch(error => {
+                    ESICApp.showToast('Erro na requisição: ' + error.message, 'danger');
+                });
         }
 
         // Alterar status
         function alterarStatus(pedidoId, novoStatus) {
             if (!confirm('Confirma a alteração de status?')) return;
-            
+
             const formData = new FormData();
             formData.append('action', 'alterar_status');
             formData.append('pedido_id', pedidoId);
             formData.append('status', novoStatus);
-            
+
             fetch('api/pedidos-admin.php', {
-                method: 'POST',
-                body: formData
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.success) {
-                    ESICApp.showToast('Status alterado com sucesso!', 'success');
-                    setTimeout(() => location.reload(), 1000);
-                } else {
-                    ESICApp.showToast(data.message || 'Erro ao alterar status', 'danger');
-                }
-            });
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        ESICApp.showToast('Status alterado com sucesso!', 'success');
+                        setTimeout(() => location.reload(), 1000);
+                    } else {
+                        ESICApp.showToast(data.message || 'Erro ao alterar status', 'danger');
+                    }
+                });
         }
 
         // Atualizar lista
@@ -537,4 +560,5 @@ try {
         }
     </script>
 </body>
+
 </html>

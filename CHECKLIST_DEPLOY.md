@@ -1,20 +1,19 @@
 # 🚀 CHECKLIST RÁPIDO DE DEPLOY - E-SIC
+**Pacote:** esic_deploy_134240.zip (0.77 MB) ✅ PRONTO
 
-## PRÉ-DEPLOY (No seu computador)
+## PRÉ-DEPLOY COMPLETO ✅
 
-### 1. Preparar Arquivos
-```powershell
-# Criar arquivo .gitignore se não existir
-cd C:\xampp\htdocs\esic
-echo "uploads/*" >> .gitignore
-echo "!uploads/.htaccess" >> .gitignore
-echo "logs/*" >> .gitignore
+### 1. Pacote Criado
+- [x] **esic_deploy_134240.zip** (0.77 MB)
+- [x] Arquivos PHP, HTML, assets incluídos
+- [x] Configurações e banco incluídos
+- [x] Guia FileZilla: DEPLOY_FILEZILLA.md
 
-# Commit final
-git add .
-git commit -m "Preparação para deploy em produção"
-git push origin main
-```
+### 2. Sistema Local Testado
+- [x] Login funcionando
+- [x] Modais operacionais
+- [x] Dashboard acessível
+- [x] Admin login: admin@rioclaro.rj.gov.br / admin123
 
 ### 2. Testar Localmente
 - [ ] Todos os pedidos funcionam
@@ -157,13 +156,13 @@ curl -I https://esic.rioclaro.sp.gov.br
 ```sql
 USE esic_db;
 
-UPDATE configuracoes SET valor = 'https://esic.rioclaro.sp.gov.br' 
+UPDATE configuracoes SET valor = 'https://esic.rioclaro.sp.gov.br'
 WHERE chave = 'base_url';
 
-UPDATE configuracoes SET valor = 'E-SIC Rio Claro' 
+UPDATE configuracoes SET valor = 'E-SIC Rio Claro'
 WHERE chave = 'sistema_nome';
 
-UPDATE configuracoes SET valor = 'esic@rioclaro.sp.gov.br' 
+UPDATE configuracoes SET valor = 'esic@rioclaro.sp.gov.br'
 WHERE chave = 'sistema_email';
 ```
 
@@ -179,9 +178,9 @@ WHERE chave = 'sistema_email';
 USE esic_db;
 
 -- Criar admin principal
-INSERT INTO usuarios (nome, email, cpf_cnpj, tipo_usuario, senha_hash, ativo, email_verificado) 
-VALUES 
-('João Silva', 'joao.silva@rioclaro.sp.gov.br', '123.456.789-00', 'administrador', 
+INSERT INTO usuarios (nome, email, cpf_cnpj, tipo_usuario, senha_hash, ativo, email_verificado)
+VALUES
+('João Silva', 'joao.silva@rioclaro.sp.gov.br', '123.456.789-00', 'administrador',
  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 1, 1);
 
 -- Senha padrão acima é: password

@@ -12,17 +12,17 @@ if ($tipo_usuario !== 'administrador') {
 try {
     $db = Database::getInstance();
     $pdo = $db->getConnection();
-    
+
     // Buscar configurações
     $stmt = $pdo->query("SELECT * FROM configuracoes WHERE categoria IN ('email', 'geral') ORDER BY categoria, chave");
     $configuracoes = $stmt->fetchAll();
-    
 } catch (Exception $e) {
     $error = $e->getMessage();
 }
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -31,18 +31,50 @@ try {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
+
 <body class="bg-light">
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark hero-gradient">
         <div class="container">
             <a class="navbar-brand fw-bold" href="dashboard.php?tipo=administrador">
-                <i class="bi bi-gear"></i> Configurações
+                <img src="assets/images/logo-rioclaro.svg" alt="Logo Rio Claro" height="32" class="me-2" onerror="this.style.display='none'">
+                E-SIC Admin
             </a>
-            <div class="collapse navbar-collapse">
-                <ul class="navbar-nav ms-auto">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
                     <li class="nav-item">
                         <a class="nav-link" href="dashboard.php?tipo=administrador">
-                            <i class="bi bi-arrow-left"></i> Voltar
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-pedidos.php?tipo=administrador">
+                            <i class="bi bi-file-earmark-text"></i> Pedidos
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-usuarios.php?tipo=administrador">
+                            <i class="bi bi-people"></i> Usuários
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="admin-relatorios.php?tipo=administrador">
+                            <i class="bi bi-graph-up"></i> Relatórios
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="admin-configuracoes.php?tipo=administrador">
+                            <i class="bi bi-gear"></i> Configurações
+                        </a>
+                    </li>
+                </ul>
+                <ul class="navbar-nav">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.php">
+                            <i class="bi bi-box-arrow-right"></i> Sair
                         </a>
                     </li>
                 </ul>
@@ -93,14 +125,14 @@ try {
                             <div class="row">
                                 <div class="col-md-8 mb-3">
                                     <label for="smtp_host" class="form-label">Servidor SMTP</label>
-                                    <input type="text" class="form-control" id="smtp_host" name="smtp_host" 
-                                           placeholder="smtp.gmail.com" required>
+                                    <input type="text" class="form-control" id="smtp_host" name="smtp_host"
+                                        placeholder="smtp.gmail.com" required>
                                     <div class="form-text">Ex: smtp.gmail.com, smtp.office365.com, localhost</div>
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label for="smtp_port" class="form-label">Porta</label>
-                                    <input type="number" class="form-control" id="smtp_port" name="smtp_port" 
-                                           placeholder="587" required>
+                                    <input type="number" class="form-control" id="smtp_port" name="smtp_port"
+                                        placeholder="587" required>
                                     <div class="form-text">587 (TLS) ou 465 (SSL)</div>
                                 </div>
                             </div>
@@ -108,13 +140,13 @@ try {
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="smtp_user" class="form-label">Usuário SMTP</label>
-                                    <input type="text" class="form-control" id="smtp_user" name="smtp_user" 
-                                           placeholder="email@dominio.com">
+                                    <input type="text" class="form-control" id="smtp_user" name="smtp_user"
+                                        placeholder="email@dominio.com">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="smtp_pass" class="form-label">Senha SMTP</label>
-                                    <input type="password" class="form-control" id="smtp_pass" name="smtp_pass" 
-                                           placeholder="••••••••">
+                                    <input type="password" class="form-control" id="smtp_pass" name="smtp_pass"
+                                        placeholder="••••••••">
                                     <div class="form-text">
                                         <i class="bi bi-info-circle"></i> Deixe em branco para manter a senha atual
                                     </div>
@@ -128,20 +160,20 @@ try {
                             <div class="row">
                                 <div class="col-md-6 mb-3">
                                     <label for="from_email" class="form-label">Email Remetente</label>
-                                    <input type="email" class="form-control" id="from_email" name="from_email" 
-                                           placeholder="noreply@rioclaro.sp.gov.br" required>
+                                    <input type="email" class="form-control" id="from_email" name="from_email"
+                                        placeholder="noreply@rioclaro.sp.gov.br" required>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="from_name" class="form-label">Nome do Remetente</label>
-                                    <input type="text" class="form-control" id="from_name" name="from_name" 
-                                           placeholder="E-SIC Rio Claro" required>
+                                    <input type="text" class="form-control" id="from_name" name="from_name"
+                                        placeholder="E-SIC Rio Claro" required>
                                 </div>
                             </div>
 
                             <div class="mb-3">
                                 <label for="base_url" class="form-label">URL Base do Sistema</label>
-                                <input type="url" class="form-control" id="base_url" name="base_url" 
-                                       placeholder="https://esic.rioclaro.sp.gov.br" required>
+                                <input type="url" class="form-control" id="base_url" name="base_url"
+                                    placeholder="https://esic.rioclaro.sp.gov.br" required>
                                 <div class="form-text">URL completa para links nos emails</div>
                             </div>
 
@@ -257,8 +289,8 @@ try {
                         <form id="formTeste">
                             <div class="mb-3">
                                 <label for="email_teste" class="form-label">Email de Destino</label>
-                                <input type="email" class="form-control" id="email_teste" name="email_teste" 
-                                       placeholder="seu@email.com" required>
+                                <input type="email" class="form-control" id="email_teste" name="email_teste"
+                                    placeholder="seu@email.com" required>
                             </div>
 
                             <div class="mb-3">
@@ -294,7 +326,7 @@ try {
             try {
                 const response = await fetch('api/configuracoes.php?action=listar&categoria=email');
                 const data = await response.json();
-                
+
                 if (data.success) {
                     Object.entries(data.data).forEach(([chave, valor]) => {
                         const input = document.getElementById(chave);
@@ -317,14 +349,14 @@ try {
             e.preventDefault();
             const formData = new FormData(e.target);
             formData.append('action', 'salvar_smtp');
-            
+
             try {
                 const response = await fetch('api/configuracoes.php', {
                     method: 'POST',
                     body: formData
                 });
                 const data = await response.json();
-                
+
                 if (data.success) {
                     ESICApp.showToast('Configurações salvas com sucesso!', 'success');
                 } else {
@@ -340,18 +372,18 @@ try {
             e.preventDefault();
             const formData = new FormData(e.target);
             formData.append('action', 'testar_email');
-            
+
             const btn = e.target.querySelector('button[type="submit"]');
             btn.disabled = true;
             btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Enviando...';
-            
+
             try {
                 const response = await fetch('api/configuracoes.php', {
                     method: 'POST',
                     body: formData
                 });
                 const data = await response.json();
-                
+
                 const resultado = document.getElementById('resultadoTeste');
                 if (data.success) {
                     resultado.innerHTML = `
@@ -382,4 +414,5 @@ try {
         });
     </script>
 </body>
+
 </html>

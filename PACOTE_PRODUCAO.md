@@ -1,11 +1,13 @@
-# 📦 Documentação do Pacote de Produção E-SIC
+# 📦 PACOTE DE PRODUÇÃO E-SIC
 
-## 📋 Informações do Pacote
+## 📋 Informações do Pacote Atual
 
-**Versão:** 3.0.0  
-**Tipo:** Produção (Production Ready)  
-**Script Gerador:** `criar-pacote.ps1`  
-**Formato:** ZIP compactado  
+**Arquivo:** esic_producao_20251021_144952.zip
+**Tamanho:** 0.72 MB
+**Data:** 21/10/2025
+**Versão:** 3.0.0
+**Tipo:** Produção Otimizada (Production Ready)
+**Servidor:** OpenLiteSpeed
 
 ---
 
