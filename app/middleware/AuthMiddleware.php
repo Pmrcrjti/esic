@@ -80,6 +80,50 @@ class AuthMiddleware
     }
 
     /**
+     * Verificar se há qualquer tipo de autenticação (interno, cidadão ou anônimo)
+     */
+    public static function checkAnyAuth()
+    {
+        if (!isset($_SESSION['user_authenticated']) || $_SESSION['user_authenticated'] !== true) {
+            self::redirectToLogin();
+            return false;
+        }
+
+        // Verificar se a sessão não expirou
+        if (isset($_SESSION['expires_at']) && $_SESSION['expires_at'] < time()) {
+            self::destroySession();
+            self::redirectToLogin();
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Verificar se é usuário interno (funcionário)
+     */
+    public static function isInternal()
+    {
+        return isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'interno';
+    }
+
+    /**
+     * Verificar se é cidadão
+     */
+    public static function isCitizen()
+    {
+        return isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'cidadao';
+    }
+
+    /**
+     * Verificar se é acesso anônimo
+     */
+    public static function isAnonymous()
+    {
+        return isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'anonimo';
+    }
+
+    /**
      * Verificar token CSRF
      */
     public static function verifyCSRF()
