@@ -23,36 +23,54 @@ if (isset($_SESSION['expires_at']) && $_SESSION['expires_at'] < time()) {
 require_once 'app/config/Database.php';
 
 // Buscar pedidos do usuário
+$pedidos = [];
+$tabela_nao_existe = false;
+
 try {
     $db = Database::getInstance();
     $pdo = $db->getConnection();
 
-    $pedidos = [];
-
-    // Buscar por documento (cidadão) ou email (anônimo)
-    if (isset($_SESSION['user_documento'])) {
-        $stmt = $pdo->prepare("
-            SELECT p.*, o.nome as orgao_nome, o.sigla as orgao_sigla
-            FROM pedidos p
-            LEFT JOIN orgaos o ON p.orgao_id = o.id
-            WHERE p.documento = ?
-            ORDER BY p.created_at DESC
-        ");
-        $stmt->execute([$_SESSION['user_documento']]);
-        $pedidos = $stmt->fetchAll();
-    } elseif (isset($_SESSION['user_email'])) {
-        $stmt = $pdo->prepare("
-            SELECT p.*, o.nome as orgao_nome, o.sigla as orgao_sigla
-            FROM pedidos p
-            LEFT JOIN orgaos o ON p.orgao_id = o.id
-            WHERE p.email = ?
-            ORDER BY p.created_at DESC
-        ");
-        $stmt->execute([$_SESSION['user_email']]);
-        $pedidos = $stmt->fetchAll();
+    // Verificar se a tabela pedidos existe
+    $stmt = $pdo->query("SHOW TABLES LIKE 'pedidos'");
+    if ($stmt->rowCount() === 0) {
+        $tabela_nao_existe = true;
+        $error_message = "A tabela de pedidos ainda não foi criada no banco de dados.";
+    } else {
+        // Buscar por documento (cidadão) ou email (anônimo)
+        if (isset($_SESSION['user_documento'])) {
+            $stmt = $pdo->prepare("
+                SELECT p.*, o.nome as orgao_nome, o.sigla as orgao_sigla
+                FROM pedidos p
+                LEFT JOIN orgaos o ON p.orgao_id = o.id
+                WHERE p.documento = ?
+                ORDER BY p.created_at DESC
+            ");
+            $stmt->execute([$_SESSION['user_documento']]);
+            $pedidos = $stmt->fetchAll();
+        } elseif (isset($_SESSION['user_email'])) {
+            $stmt = $pdo->prepare("
+                SELECT p.*, o.nome as orgao_nome, o.sigla as orgao_sigla
+                FROM pedidos p
+                LEFT JOIN orgaos o ON p.orgao_id = o.id
+                WHERE p.email = ?
+                ORDER BY p.created_at DESC
+            ");
+            $stmt->execute([$_SESSION['user_email']]);
+            $pedidos = $stmt->fetchAll();
+        }
     }
 } catch (Exception $e) {
-    $error_message = "Erro ao carregar pedidos: " . $e->getMessage();
+    // Detectar erro de coluna/tabela não encontrada
+    if (
+        strpos($e->getMessage(), 'Column not found') !== false ||
+        strpos($e->getMessage(), "doesn't exist") !== false ||
+        strpos($e->getMessage(), 'Unknown column') !== false
+    ) {
+        $tabela_nao_existe = true;
+        $error_message = "A tabela de pedidos precisa ser criada ou atualizada no banco de dados.";
+    } else {
+        $error_message = "Erro ao carregar pedidos: " . $e->getMessage();
+    }
 }
 ?>
 <!DOCTYPE html>
@@ -160,7 +178,18 @@ try {
 
         <?php if (isset($error_message)): ?>
             <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                <i class="bi bi-exclamation-triangle me-2"></i><?= $error_message ?>
+                <i class="bi bi-exclamation-triangle me-2"></i><?= htmlspecialchars($error_message) ?>
+                <?php if ($tabela_nao_existe): ?>
+                    <hr>
+                    <p class="mb-2"><strong>Solução:</strong></p>
+                    <ol class="mb-2">
+                        <li>Acesse: <a href="verificar-tabelas.php" class="alert-link" target="_blank">verificar-tabelas.php</a></li>
+                        <li>Ou execute o SQL: <code>database/create_pedidos_table.sql</code></li>
+                    </ol>
+                    <a href="verificar-tabelas.php" class="btn btn-sm btn-danger" target="_blank">
+                        <i class="bi bi-tools"></i> Criar Tabelas Automaticamente
+                    </a>
+                <?php endif; ?>
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             </div>
         <?php endif; ?>
