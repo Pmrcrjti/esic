@@ -331,10 +331,10 @@ try {
                                                 </small>
                                             </td>
                                             <td class="table-actions text-center">
-                                                <button class="btn btn-sm btn-primary" onclick="visualizarPedido('<?= $pedido['protocolo'] ?>')">
+                                                <a href="detalhes-pedido.php?protocolo=<?= urlencode($pedido['protocolo']) ?>" class="btn btn-sm btn-primary" title="Visualizar">
                                                     <i class="bi bi-eye"></i>
-                                                </button>
-                                                <button class="btn btn-sm btn-success" onclick="responderPedido(<?= $pedido['id'] ?>)">
+                                                </a>
+                                                <button class="btn btn-sm btn-success" onclick="responderPedido(<?= $pedido['id'] ?>)" title="Responder">
                                                     <i class="bi bi-reply"></i>
                                                 </button>
                                                 <button class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown">
@@ -363,23 +363,6 @@ try {
                                 </tbody>
                             </table>
                         </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Modal de Visualização -->
-    <div class="modal fade" id="modalVisualizarPedido" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Detalhes do Pedido</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body" id="conteudoPedido">
-                    <div class="text-center">
-                        <div class="spinner-border" role="status"></div>
                     </div>
                 </div>
             </div>
@@ -435,54 +418,6 @@ try {
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/main.js"></script>
     <script>
-        // Visualizar pedido
-        function visualizarPedido(protocolo) {
-            const modal = new bootstrap.Modal(document.getElementById('modalVisualizarPedido'));
-            modal.show();
-
-            fetch(`api/pedidos.php?action=buscar&protocolo=${protocolo}`)
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        const pedido = data.data;
-                        document.getElementById('conteudoPedido').innerHTML = `
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <strong>Protocolo:</strong><br>${pedido.protocolo}
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <strong>Data:</strong><br>${new Date(pedido.created_at).toLocaleDateString('pt-BR')}
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <strong>Requerente:</strong><br>${pedido.requerente_nome}
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <strong>Email:</strong><br>${pedido.requerente_email}
-                                </div>
-                                <div class="col-12 mb-3">
-                                    <strong>Assunto:</strong><br>${pedido.assunto}
-                                </div>
-                                <div class="col-12 mb-3">
-                                    <strong>Descrição:</strong><br>
-                                    <div class="border p-3 bg-light">${pedido.descricao.replace(/\n/g, '<br>')}</div>
-                                </div>
-                                ${pedido.resposta ? `
-                                <div class="col-12">
-                                    <strong>Resposta:</strong><br>
-                                    <div class="alert alert-info">${pedido.resposta.replace(/\n/g, '<br>')}</div>
-                                </div>
-                                ` : ''}
-                            </div>
-                        `;
-                    } else {
-                        ESICApp.showToast('Erro ao carregar pedido', 'danger');
-                    }
-                })
-                .catch(error => {
-                    ESICApp.showToast('Erro na requisição: ' + error.message, 'danger');
-                });
-        }
-
         // Responder pedido
         function responderPedido(pedidoId) {
             document.getElementById('pedidoIdResposta').value = pedidoId;
