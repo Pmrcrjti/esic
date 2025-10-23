@@ -269,14 +269,14 @@ function alterarStatus($pdo)
     // Validar status
     $status_validos = ['aguardando', 'em_analise', 'respondido', 'negado', 'parcialmente_atendido', 'cancelado'];
     if (!in_array($status, $status_validos)) {
-        throw new Exception('Status inválido');
+        throw new Exception('Status inválido: ' . $status);
     }
 
     $pdo->beginTransaction();
 
     try {
-        // Buscar pedido
-        $stmt = $pdo->prepare("SELECT protocolo FROM pedidos WHERE id = :id");
+        // Buscar pedido antes da alteração
+        $stmt = $pdo->prepare("SELECT id, protocolo, status as status_anterior FROM pedidos WHERE id = :id");
         $stmt->execute([':id' => $pedido_id]);
         $pedido = $stmt->fetch();
 
@@ -287,18 +287,30 @@ function alterarStatus($pdo)
         // Atualizar status
         $stmt = $pdo->prepare("
             UPDATE pedidos
-            SET status = :status
+            SET status = :status,
+                updated_at = NOW()
             WHERE id = :id
         ");
 
-        $stmt->execute([
+        $resultado = $stmt->execute([
             ':status' => $status,
             ':id' => $pedido_id
         ]);
 
+        $linhasAfetadas = $stmt->rowCount();
+
+        if ($linhasAfetadas === 0) {
+            throw new Exception('Nenhuma linha foi atualizada');
+        }
+
+        // Verificar se foi salvo corretamente
+        $stmt = $pdo->prepare("SELECT status FROM pedidos WHERE id = :id");
+        $stmt->execute([':id' => $pedido_id]);
+        $verificacao = $stmt->fetch();
+
         // Registrar tramitação (opcional - tabela pode não existir)
         try {
-            $descricao = "Status alterado para: " . strtoupper(str_replace('_', ' ', $status));
+            $descricao = "Status alterado de '{$pedido['status_anterior']}' para '{$status}'";
             if ($observacao) {
                 $descricao .= " - " . $observacao;
             }
@@ -324,7 +336,10 @@ function alterarStatus($pdo)
             'data' => [
                 'pedido_id' => $pedido_id,
                 'protocolo' => $pedido['protocolo'],
-                'novo_status' => $status
+                'status_anterior' => $pedido['status_anterior'],
+                'novo_status' => $status,
+                'status_verificado' => $verificacao['status'],
+                'linhas_afetadas' => $linhasAfetadas
             ]
         ]);
     } catch (Exception $e) {

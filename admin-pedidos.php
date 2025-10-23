@@ -495,12 +495,17 @@ try {
 
         // Alterar status
         function alterarStatus(pedidoId, novoStatus) {
-            if (!confirm('Confirma a alteração de status?')) return;
+            if (!confirm('Confirma a alteração de status para "' + novoStatus + '"?')) return;
 
             const formData = new FormData();
             formData.append('action', 'alterar_status');
             formData.append('pedido_id', pedidoId);
             formData.append('status', novoStatus);
+
+            console.log('Alterando status:', {
+                pedidoId,
+                novoStatus
+            });
 
             fetch('api/pedidos-admin.php', {
                     method: 'POST',
@@ -508,12 +513,28 @@ try {
                 })
                 .then(response => response.json())
                 .then(data => {
+                    console.log('Resposta da API:', data);
+
                     if (data.success) {
-                        ESICApp.showToast('Status alterado com sucesso!', 'success');
-                        setTimeout(() => location.reload(), 1000);
+                        const msg = `Status alterado com sucesso! ` +
+                            `Anterior: ${data.data.status_anterior || 'vazio'} → ` +
+                            `Novo: ${data.data.status_verificado || data.data.novo_status}`;
+
+                        ESICApp.showToast(msg, 'success');
+
+                        // Recarregar após 1.5 segundos
+                        setTimeout(() => {
+                            console.log('Recarregando página...');
+                            location.reload(true); // true força reload do servidor
+                        }, 1500);
                     } else {
                         ESICApp.showToast(data.message || 'Erro ao alterar status', 'danger');
+                        console.error('Erro:', data);
                     }
+                })
+                .catch(error => {
+                    ESICApp.showToast('Erro na requisição: ' + error.message, 'danger');
+                    console.error('Erro na requisição:', error);
                 });
         }
 
