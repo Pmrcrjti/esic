@@ -2,16 +2,39 @@
 header('Content-Type: application/json');
 require_once '../app/config/Database.php';
 
+// Log de debug
+$logFile = __DIR__ . '/../logs/pedidos-admin.log';
+$logDir = dirname($logFile);
+if (!file_exists($logDir)) {
+    mkdir($logDir, 0777, true);
+}
+
+function logDebug($message, $data = null)
+{
+    global $logFile;
+    $timestamp = date('Y-m-d H:i:s');
+    $logMessage = "[$timestamp] $message";
+    if ($data !== null) {
+        $logMessage .= "\n" . print_r($data, true);
+    }
+    $logMessage .= "\n---\n";
+    file_put_contents($logFile, $logMessage, FILE_APPEND);
+}
+
 // Permitir CORS para desenvolvimento
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE');
 header('Access-Control-Allow-Headers: Content-Type');
+
+logDebug("Nova requisição", $_POST);
 
 try {
     $db = Database::getInstance();
     $pdo = $db->getConnection();
 
     $action = $_REQUEST['action'] ?? '';
+
+    logDebug("Action recebida: $action");
 
     switch ($action) {
         case 'listar':
@@ -262,6 +285,12 @@ function alterarStatus($pdo)
     $status = $_POST['status'] ?? null;
     $observacao = $_POST['observacao'] ?? '';
 
+    logDebug("alterarStatus chamada", [
+        'pedido_id' => $pedido_id,
+        'status' => $status,
+        'observacao' => $observacao
+    ]);
+
     if (!$pedido_id || !$status) {
         throw new Exception('Dados incompletos');
     }
@@ -273,12 +302,15 @@ function alterarStatus($pdo)
     }
 
     $pdo->beginTransaction();
+    logDebug("Transação iniciada");
 
     try {
         // Buscar pedido antes da alteração
         $stmt = $pdo->prepare("SELECT id, protocolo, status as status_anterior FROM pedidos WHERE id = :id");
         $stmt->execute([':id' => $pedido_id]);
         $pedido = $stmt->fetch();
+
+        logDebug("Pedido encontrado", $pedido);
 
         if (!$pedido) {
             throw new Exception('Pedido não encontrado');
@@ -299,6 +331,12 @@ function alterarStatus($pdo)
 
         $linhasAfetadas = $stmt->rowCount();
 
+        logDebug("UPDATE executado", [
+            'resultado' => $resultado,
+            'linhas_afetadas' => $linhasAfetadas,
+            'status_enviado' => $status
+        ]);
+
         if ($linhasAfetadas === 0) {
             throw new Exception('Nenhuma linha foi atualizada');
         }
@@ -307,6 +345,8 @@ function alterarStatus($pdo)
         $stmt = $pdo->prepare("SELECT status FROM pedidos WHERE id = :id");
         $stmt->execute([':id' => $pedido_id]);
         $verificacao = $stmt->fetch();
+
+        logDebug("Verificação após UPDATE", $verificacao);
 
         // Registrar tramitação (opcional - tabela pode não existir)
         try {
@@ -326,9 +366,11 @@ function alterarStatus($pdo)
             ]);
         } catch (Exception $e) {
             // Tabela tramitacoes pode não existir - continuar sem erro
+            logDebug("Erro ao inserir tramitação (ignorado)", $e->getMessage());
         }
 
         $pdo->commit();
+        logDebug("COMMIT executado com sucesso");
 
         echo json_encode([
             'success' => true,
