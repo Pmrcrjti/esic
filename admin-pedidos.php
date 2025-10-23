@@ -12,11 +12,11 @@ try {
     $db = Database::getInstance();
     $pdo = $db->getConnection();
 
-    // Buscar estatísticas
+    // Buscar estatísticas - considerar status NULL ou vazio como aguardando
     $stmt = $pdo->query("
         SELECT
             COUNT(*) as total,
-            SUM(CASE WHEN status = 'aguardando' OR status = 'pendente' THEN 1 ELSE 0 END) as aguardando,
+            SUM(CASE WHEN status IS NULL OR status = '' OR status = 'aguardando' OR status = 'pendente' THEN 1 ELSE 0 END) as aguardando,
             SUM(CASE WHEN status = 'em_analise' OR status = 'em_andamento' THEN 1 ELSE 0 END) as em_analise,
             SUM(CASE WHEN status = 'respondido' OR status = 'atendido' THEN 1 ELSE 0 END) as respondido,
             SUM(CASE WHEN status = 'negado' THEN 1 ELSE 0 END) as negado,
@@ -301,33 +301,60 @@ try {
                                             </td>
                                             <td>
                                                 <?php
+                                                // Normalizar status vazio ou NULL para 'aguardando'
+                                                $status = $pedido['status'] ?? '';
+                                                if (empty($status)) {
+                                                    $status = 'aguardando';
+                                                }
+
                                                 $statusColors = [
                                                     'aguardando' => 'warning',
+                                                    'pendente' => 'warning',
                                                     'em_analise' => 'info',
+                                                    'em_andamento' => 'info',
                                                     'respondido' => 'success',
+                                                    'atendido' => 'success',
                                                     'negado' => 'danger',
                                                     'parcialmente_atendido' => 'primary',
                                                     'cancelado' => 'secondary'
                                                 ];
-                                                $color = $statusColors[$pedido['status']] ?? 'secondary';
+
+                                                $statusLabels = [
+                                                    'aguardando' => 'Aguardando',
+                                                    'pendente' => 'Pendente',
+                                                    'em_analise' => 'Em Análise',
+                                                    'em_andamento' => 'Em Andamento',
+                                                    'respondido' => 'Respondido',
+                                                    'atendido' => 'Atendido',
+                                                    'negado' => 'Negado',
+                                                    'parcialmente_atendido' => 'Parcialmente Atendido',
+                                                    'cancelado' => 'Cancelado'
+                                                ];
+
+                                                $color = $statusColors[$status] ?? 'secondary';
+                                                $label = $statusLabels[$status] ?? ucfirst(str_replace('_', ' ', $status));
                                                 ?>
                                                 <span class="badge bg-<?= $color ?>">
-                                                    <?= ucfirst(str_replace('_', ' ', $pedido['status'])) ?>
+                                                    <?= $label ?>
                                                 </span>
                                             </td>
                                             <td>
-                                                <?php if ($pedido['dias_restantes'] < 0): ?>
-                                                    <span class="badge bg-danger badge-vencido">
-                                                        <i class="bi bi-exclamation-triangle"></i> Vencido
-                                                    </span>
-                                                <?php elseif ($pedido['dias_restantes'] <= 5): ?>
-                                                    <span class="badge bg-warning">
-                                                        <?= $pedido['dias_restantes'] ?> dias
-                                                    </span>
+                                                <?php if (isset($pedido['dias_restantes']) && $pedido['dias_restantes'] !== null): ?>
+                                                    <?php if ($pedido['dias_restantes'] < 0): ?>
+                                                        <span class="badge bg-danger badge-vencido">
+                                                            <i class="bi bi-exclamation-triangle"></i> Vencido
+                                                        </span>
+                                                    <?php elseif ($pedido['dias_restantes'] <= 5): ?>
+                                                        <span class="badge bg-warning">
+                                                            <?= $pedido['dias_restantes'] ?> dias
+                                                        </span>
+                                                    <?php else: ?>
+                                                        <span class="text-muted">
+                                                            <?= $pedido['dias_restantes'] ?> dias
+                                                        </span>
+                                                    <?php endif; ?>
                                                 <?php else: ?>
-                                                    <span class="text-muted">
-                                                        <?= $pedido['dias_restantes'] ?> dias
-                                                    </span>
+                                                    <span class="text-muted">-</span>
                                                 <?php endif; ?>
                                             </td>
                                             <td>
