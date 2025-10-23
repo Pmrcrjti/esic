@@ -274,12 +274,16 @@ try {
 
                 $pedidoId = $pdo->lastInsertId();
 
-                // Criar tramitação inicial
-                $stmt = $pdo->prepare("
-                    INSERT INTO tramitacoes (pedido_id, status_novo, observacoes, usuario_id)
-                    VALUES (?, 'aguardando', 'Pedido criado', ?)
-                ");
-                $stmt->execute([$pedidoId, $usuarioId]);
+                // Criar tramitação inicial (opcional - tabela pode não existir)
+                try {
+                    $stmt = $pdo->prepare("
+                        INSERT INTO tramitacoes (pedido_id, status_novo, observacoes, usuario_id)
+                        VALUES (?, 'aguardando', 'Pedido criado', ?)
+                    ");
+                    $stmt->execute([$pedidoId, $usuarioId]);
+                } catch (Exception $e) {
+                    // Tabela tramitacoes pode não existir - continuar sem erro
+                }
 
                 $pdo->commit();
 
@@ -354,16 +358,21 @@ try {
                 throw new Exception("Pedido não encontrado");
             }
 
-            // Buscar tramitações
-            $stmt = $pdo->prepare("
-                SELECT t.*, u.nome as usuario_nome
-                FROM tramitacoes t
-                LEFT JOIN usuarios u ON t.usuario_id = u.id
-                WHERE t.pedido_id = ?
-                ORDER BY t.data_tramitacao ASC
-            ");
-            $stmt->execute([$pedido['id']]);
-            $tramitacoes = $stmt->fetchAll();
+            // Buscar tramitações (opcional - tabela pode não existir)
+            $tramitacoes = [];
+            try {
+                $stmt = $pdo->prepare("
+                    SELECT t.*, u.nome as usuario_nome
+                    FROM tramitacoes t
+                    LEFT JOIN usuarios u ON t.usuario_id = u.id
+                    WHERE t.pedido_id = ?
+                    ORDER BY t.data_tramitacao ASC
+                ");
+                $stmt->execute([$pedido['id']]);
+                $tramitacoes = $stmt->fetchAll();
+            } catch (Exception $e) {
+                // Tabela tramitacoes pode não existir - continuar sem erro
+            }
 
             $pedido['tramitacoes'] = $tramitacoes;
             $pedido['created_at_formatada'] = date('d/m/Y H:i', strtotime($pedido['created_at']));
