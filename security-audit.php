@@ -1,9 +1,10 @@
 <?php
+
 /**
  * Script de Auditoria de Segurança
- * 
+ *
  * Execute este arquivo para verificar possíveis problemas de segurança no código.
- * 
+ *
  * IMPORTANTE: Remova este arquivo em produção!
  */
 
@@ -31,6 +32,7 @@ $padroes_perigosos = [
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,33 +45,40 @@ $padroes_perigosos = [
             min-height: 100vh;
             padding: 40px 0;
         }
+
         .audit-card {
             max-width: 1200px;
             margin: 0 auto;
         }
+
         .issue {
             padding: 10px;
             margin: 5px 0;
             border-left: 4px solid;
         }
+
         .issue.critical {
             background-color: #f8d7da;
             border-color: #dc3545;
         }
+
         .issue.warning {
             background-color: #fff3cd;
             border-color: #ffc107;
         }
+
         .issue.info {
             background-color: #cfe2ff;
             border-color: #0d6efd;
         }
+
         .issue.success {
             background-color: #d1e7dd;
             border-color: #198754;
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <div class="audit-card">
@@ -112,8 +121,9 @@ $padroes_perigosos = [
                     <?php
                     $diretorios_verificar = ['*.php', 'app/**/*.php', 'api/**/*.php'];
                     $problemas_encontrados = 0;
-                    
-                    function buscar_arquivos_php($dir, $base_dir = null) {
+
+                    function buscar_arquivos_php($dir, $base_dir = null)
+                    {
                         if ($base_dir === null) {
                             $base_dir = $dir;
                         }
@@ -132,18 +142,18 @@ $padroes_perigosos = [
                         }
                         return $arquivos;
                     }
-                    
+
                     $todos_arquivos = buscar_arquivos_php(__DIR__);
-                    
+
                     // Excluir este próprio arquivo e outros de auditoria
-                    $todos_arquivos = array_filter($todos_arquivos, function($arquivo) {
+                    $todos_arquivos = array_filter($todos_arquivos, function ($arquivo) {
                         return !preg_match('/security-audit\.php|test-|install\.php/', basename($arquivo));
                     });
-                    
+
                     foreach ($todos_arquivos as $arquivo) {
                         $conteudo = file_get_contents($arquivo);
                         $arquivo_relativo = str_replace(__DIR__ . '/', '', $arquivo);
-                        
+
                         foreach ($padroes_perigosos as $padrao => $descricao) {
                             if (preg_match('/' . $padrao . '/i', $conteudo, $matches)) {
                                 echo '<div class="issue critical">';
@@ -158,7 +168,7 @@ $padroes_perigosos = [
                             }
                         }
                     }
-                    
+
                     if ($problemas_encontrados === 0) {
                         echo '<div class="issue success">';
                         echo '<i class="bi bi-check-circle"></i> Nenhum padrão perigoso encontrado no código!';
@@ -180,11 +190,11 @@ $padroes_perigosos = [
                         'allow_url_fopen' => ['valor_seguro' => '0', 'tipo' => 'warning'],
                         'allow_url_include' => ['valor_seguro' => '0', 'tipo' => 'critical'],
                     ];
-                    
+
                     foreach ($configuracoes as $config => $info) {
                         $valor_atual = ini_get($config);
                         $seguro = ($valor_atual == $info['valor_seguro']);
-                        
+
                         echo '<div class="issue ' . ($seguro ? 'success' : $info['tipo']) . '">';
                         echo $seguro ? '<i class="bi bi-check-circle"></i>' : '<i class="bi bi-x-circle"></i>';
                         echo ' <strong>' . htmlspecialchars($config) . '</strong>: ';
@@ -202,10 +212,10 @@ $padroes_perigosos = [
                         require_once 'app/config/Database.php';
                         $db = Database::getInstance();
                         $pdo = $db->getConnection();
-                        
+
                         $stmt = $pdo->query("SELECT id, email, senha, LENGTH(senha) as tamanho_hash FROM usuarios LIMIT 5");
                         $usuarios = $stmt->fetchAll();
-                        
+
                         $todas_criptografadas = true;
                         foreach ($usuarios as $user) {
                             // Hash bcrypt tem 60 caracteres
@@ -218,7 +228,7 @@ $padroes_perigosos = [
                                 echo '</div>';
                             }
                         }
-                        
+
                         if ($todas_criptografadas && count($usuarios) > 0) {
                             echo '<div class="issue success">';
                             echo '<i class="bi bi-check-circle"></i> ';
@@ -240,43 +250,43 @@ $padroes_perigosos = [
                     <h5 class="mt-4"><i class="bi bi-shield-check"></i> Checklist de Segurança</h5>
                     <div class="list-group">
                         <div class="list-group-item">
-                            <input type="checkbox" id="check1"> 
+                            <input type="checkbox" id="check1">
                             <label for="check1">Senhas são criptografadas com <code>password_hash()</code></label>
                         </div>
                         <div class="list-group-item">
-                            <input type="checkbox" id="check2"> 
+                            <input type="checkbox" id="check2">
                             <label for="check2">Prepared statements usados em todas as queries SQL</label>
                         </div>
                         <div class="list-group-item">
-                            <input type="checkbox" id="check3"> 
+                            <input type="checkbox" id="check3">
                             <label for="check3"><code>htmlspecialchars()</code> usado em todas as saídas HTML</label>
                         </div>
                         <div class="list-group-item">
-                            <input type="checkbox" id="check4"> 
+                            <input type="checkbox" id="check4">
                             <label for="check4">Validação de entrada implementada</label>
                         </div>
                         <div class="list-group-item">
-                            <input type="checkbox" id="check5"> 
+                            <input type="checkbox" id="check5">
                             <label for="check5">Sessões configuradas com HTTPOnly e Secure</label>
                         </div>
                         <div class="list-group-item">
-                            <input type="checkbox" id="check6"> 
+                            <input type="checkbox" id="check6">
                             <label for="check6">Arquivos sensíveis no <code>.gitignore</code></label>
                         </div>
                         <div class="list-group-item">
-                            <input type="checkbox" id="check7"> 
+                            <input type="checkbox" id="check7">
                             <label for="check7">HTTPS habilitado em produção</label>
                         </div>
                         <div class="list-group-item">
-                            <input type="checkbox" id="check8"> 
+                            <input type="checkbox" id="check8">
                             <label for="check8">Logs não contêm informações sensíveis</label>
                         </div>
                         <div class="list-group-item">
-                            <input type="checkbox" id="check9"> 
+                            <input type="checkbox" id="check9">
                             <label for="check9">Rate limiting implementado para login</label>
                         </div>
                         <div class="list-group-item">
-                            <input type="checkbox" id="check10"> 
+                            <input type="checkbox" id="check10">
                             <label for="check10">Backup regular do banco de dados</label>
                         </div>
                     </div>
@@ -300,7 +310,8 @@ $padroes_perigosos = [
             </div>
         </div>
     </div>
-    
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

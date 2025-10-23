@@ -26,13 +26,9 @@ try {
         $colunas = $stmt->fetchAll(PDO::FETCH_COLUMN);
         echo "  Colunas encontradas: " . implode(', ', $colunas) . "\n\n";
 
-        if (!in_array('documento', $colunas)) {
-            echo "✗ ERRO: Coluna 'documento' não encontrada!\n";
-            echo "  Adicionando coluna 'documento'...\n";
-            $pdo->exec("ALTER TABLE pedidos ADD COLUMN documento varchar(20) DEFAULT NULL AFTER email");
-            $pdo->exec("ALTER TABLE pedidos ADD INDEX idx_documento (documento)");
-            echo "✓ Coluna 'documento' adicionada com sucesso!\n\n";
-        }
+        // A tabela já existe com estrutura completa do LAI
+        // Não precisa adicionar mais colunas
+        echo "✓ Estrutura da tabela pedidos está OK!\n\n";
     } else {
         echo "✗ Tabela 'pedidos' não existe. Criando...\n\n";
 

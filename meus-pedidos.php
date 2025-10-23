@@ -36,23 +36,23 @@ try {
         $tabela_nao_existe = true;
         $error_message = "A tabela de pedidos ainda não foi criada no banco de dados.";
     } else {
-        // Buscar por documento (cidadão) ou email (anônimo)
+        // Buscar por CPF/CNPJ (cidadão) ou email (anônimo)
         if (isset($_SESSION['user_documento'])) {
             $stmt = $pdo->prepare("
                 SELECT p.*, o.nome as orgao_nome, o.sigla as orgao_sigla
                 FROM pedidos p
                 LEFT JOIN orgaos o ON p.orgao_id = o.id
-                WHERE p.documento = ?
+                WHERE p.cpf_solicitante = ? OR p.cnpj_solicitante = ?
                 ORDER BY p.created_at DESC
             ");
-            $stmt->execute([$_SESSION['user_documento']]);
+            $stmt->execute([$_SESSION['user_documento'], $_SESSION['user_documento']]);
             $pedidos = $stmt->fetchAll();
         } elseif (isset($_SESSION['user_email'])) {
             $stmt = $pdo->prepare("
                 SELECT p.*, o.nome as orgao_nome, o.sigla as orgao_sigla
                 FROM pedidos p
                 LEFT JOIN orgaos o ON p.orgao_id = o.id
-                WHERE p.email = ?
+                WHERE p.email_solicitante = ?
                 ORDER BY p.created_at DESC
             ");
             $stmt->execute([$_SESSION['user_email']]);
@@ -212,7 +212,7 @@ try {
                             <div class="card-body">
                                 <div class="d-flex justify-content-between align-items-start mb-3">
                                     <div>
-                                        <h5 class="card-title mb-1"><?= htmlspecialchars($pedido['titulo'] ?? 'Pedido sem título') ?></h5>
+                                        <h5 class="card-title mb-1"><?= htmlspecialchars($pedido['assunto'] ?? $pedido['titulo'] ?? 'Pedido sem título') ?></h5>
                                         <small class="text-muted">Protocolo: <?= htmlspecialchars($pedido['protocolo']) ?></small>
                                     </div>
                                     <?php
@@ -248,8 +248,8 @@ try {
                                 </div>
 
                                 <p class="card-text text-muted small mb-3">
-                                    <?= htmlspecialchars(substr($pedido['descricao'] ?? 'Sem descrição', 0, 150)) ?>
-                                    <?= strlen($pedido['descricao'] ?? '') > 150 ? '...' : '' ?>
+                                    <?= htmlspecialchars(substr($pedido['descricao_pedido'] ?? $pedido['descricao'] ?? 'Sem descrição', 0, 150)) ?>
+                                    <?= strlen($pedido['descricao_pedido'] ?? $pedido['descricao'] ?? '') > 150 ? '...' : '' ?>
                                 </p>
 
                                 <div class="d-flex justify-content-between align-items-center">

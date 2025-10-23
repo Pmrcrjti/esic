@@ -41,24 +41,36 @@ try {
     $nome = $_SESSION['user_name'] ?? 'Anônimo';
     $email = $_SESSION['user_email'] ?? null;
     $documento = $_SESSION['user_documento'] ?? null;
-    $tipo_pessoa = $_SESSION['user_tipo_pessoa'] ?? null;
+    $tipo_pessoa = $_SESSION['user_tipo_pessoa'] ?? 'fisica'; // cpf ou cnpj
     $tipo_usuario = $_SESSION['user_type'] ?? 'anonimo';
 
-    // Inserir pedido no banco
+    // Determinar se é CPF ou CNPJ
+    $cpf = null;
+    $cnpj = null;
+    if ($documento) {
+        if ($tipo_pessoa === 'cnpj' || strlen(preg_replace('/\D/', '', $documento)) === 14) {
+            $cnpj = $documento;
+        } else {
+            $cpf = $documento;
+        }
+    }
+
+    // Inserir pedido no banco usando as colunas corretas da tabela LAI
     $stmt = $pdo->prepare("
         INSERT INTO pedidos (
             protocolo,
-            titulo,
-            descricao,
+            assunto,
+            descricao_pedido,
             nome_solicitante,
-            email,
-            documento,
+            email_solicitante,
+            cpf_solicitante,
+            cnpj_solicitante,
             tipo_pessoa,
-            tipo_usuario,
             orgao_id,
             status,
+            prazo_atendimento,
             created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'aguardando', NOW())
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'aguardando', DATE_ADD(NOW(), INTERVAL 20 DAY), NOW())
     ");
 
     $stmt->execute([
@@ -67,9 +79,9 @@ try {
         $descricao,
         $nome,
         $email,
-        $documento,
+        $cpf,
+        $cnpj,
         $tipo_pessoa,
-        $tipo_usuario,
         $orgao_id
     ]);
 
