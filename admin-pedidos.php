@@ -16,11 +16,11 @@ try {
     $stmt = $pdo->query("
         SELECT
             COUNT(*) as total,
-            SUM(CASE WHEN status = 'pendente' THEN 1 ELSE 0 END) as aguardando,
-            SUM(CASE WHEN status = 'em_andamento' THEN 1 ELSE 0 END) as em_analise,
-            SUM(CASE WHEN status = 'atendido' THEN 1 ELSE 0 END) as respondido,
+            SUM(CASE WHEN status = 'aguardando' OR status = 'pendente' THEN 1 ELSE 0 END) as aguardando,
+            SUM(CASE WHEN status = 'em_analise' OR status = 'em_andamento' THEN 1 ELSE 0 END) as em_analise,
+            SUM(CASE WHEN status = 'respondido' OR status = 'atendido' THEN 1 ELSE 0 END) as respondido,
             SUM(CASE WHEN status = 'negado' THEN 1 ELSE 0 END) as negado,
-            SUM(CASE WHEN DATE(prazo_atendimento) < CURDATE() AND status NOT IN ('atendido', 'negado', 'recurso') THEN 1 ELSE 0 END) as vencidos
+            SUM(CASE WHEN prazo_atendimento IS NOT NULL AND DATE(prazo_atendimento) < CURDATE() AND status NOT IN ('respondido', 'atendido', 'negado') THEN 1 ELSE 0 END) as vencidos
         FROM pedidos
     ");
     $stats = $stmt->fetch();
@@ -31,7 +31,10 @@ try {
             p.*,
             o.nome as orgao_nome,
             o.sigla as orgao_sigla,
-            DATEDIFF(p.prazo_atendimento, CURDATE()) as dias_restantes
+            CASE
+                WHEN p.prazo_atendimento IS NOT NULL THEN DATEDIFF(p.prazo_atendimento, CURDATE())
+                ELSE NULL
+            END as dias_restantes
         FROM pedidos p
         LEFT JOIN orgaos o ON p.orgao_id = o.id
         ORDER BY p.created_at DESC
@@ -40,6 +43,8 @@ try {
     $pedidos = $stmt->fetchAll();
 } catch (Exception $e) {
     $error_message = "Erro ao carregar dados: " . $e->getMessage();
+    $stats = ['total' => 0, 'aguardando' => 0, 'em_analise' => 0, 'respondido' => 0, 'negado' => 0, 'vencidos' => 0];
+    $pedidos = [];
 }
 ?>
 <!DOCTYPE html>
