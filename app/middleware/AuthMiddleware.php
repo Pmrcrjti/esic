@@ -13,8 +13,8 @@ class AuthMiddleware
      */
     public static function requireAuth()
     {
-        // Verificar se existe sessão ativa
-        if (!isset($_SESSION['user_id']) || !isset($_SESSION['user_authenticated'])) {
+        // Verificar se existe sessão ativa (qualquer tipo: interno, cidadão ou anônimo)
+        if (!isset($_SESSION['user_authenticated']) || $_SESSION['user_authenticated'] !== true) {
             self::redirectToLogin();
             return;
         }
@@ -29,25 +29,31 @@ class AuthMiddleware
         // Renovar tempo de expiração da sessão
         $_SESSION['expires_at'] = time() + (8 * 60 * 60); // 8 horas
 
-        // Verificar se usuário ainda existe e está ativo
-        try {
-            $auth = Auth::getInstance();
-            $user = $auth->getUserById($_SESSION['user_id']);
+        // Verificar se usuário ainda existe e está ativo (se for interno)
+        if (isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'interno' && isset($_SESSION['user_id'])) {
+            try {
+                require_once __DIR__ . '/../config/Database.php';
+                $db = Database::getInstance();
+                $pdo = $db->getConnection();
 
-            if (!$user || $user['ativo'] != 1) {
-                self::destroySession();
-                self::redirectToLogin();
-                return;
+                $stmt = $pdo->prepare("SELECT id, nome, email, perfil, ativo FROM usuarios WHERE id = ?");
+                $stmt->execute([$_SESSION['user_id']]);
+                $user = $stmt->fetch();
+
+                if (!$user || $user['ativo'] != 1) {
+                    self::destroySession();
+                    self::redirectToLogin();
+                    return;
+                }
+
+                // Atualizar dados do usuário na sessão
+                $_SESSION['user_name'] = $user['nome'];
+                $_SESSION['user_email'] = $user['email'];
+                $_SESSION['user_role'] = $user['perfil'];
+            } catch (Exception $e) {
+                error_log("Erro na verificação de autenticação: " . $e->getMessage());
+                // Não destruir sessão em caso de erro de banco, apenas log
             }
-
-            // Atualizar dados do usuário na sessão
-            $_SESSION['user_name'] = $user['nome'];
-            $_SESSION['user_email'] = $user['email'];
-            $_SESSION['user_role'] = $user['nivel_acesso'];
-        } catch (Exception $e) {
-            error_log("Erro na verificação de autenticação: " . $e->getMessage());
-            self::destroySession();
-            self::redirectToLogin();
         }
     }
 
@@ -164,21 +170,11 @@ class AuthMiddleware
             exit;
         }
 
-        $jwt = $matches[1];
-
-        try {
-            $auth = Auth::getInstance();
-            $payload = $auth->verifyJWT($jwt);
-
-            // Definir dados do usuário na requisição
-            $_SESSION['api_user_id'] = $payload['user_id'];
-            $_SESSION['api_user_role'] = $payload['nivel'];
-        } catch (Exception $e) {
-            http_response_code(401);
-            header('Content-Type: application/json');
-            echo json_encode(['error' => 'Token inválido: ' . $e->getMessage()]);
-            exit;
-        }
+        // JWT não implementado ainda - placeholder para futuro
+        http_response_code(501);
+        header('Content-Type: application/json');
+        echo json_encode(['error' => 'JWT não implementado']);
+        exit;
     }
 
     /**
