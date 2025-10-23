@@ -49,6 +49,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         $nome = trim($_POST['nome']);
         $email = trim($_POST['email']);
         $cpf = isset($_POST['cpf']) ? preg_replace('/[^0-9]/', '', $_POST['cpf']) : null;
+
+        // SEGURANÇA: A senha é criptografada com password_hash() antes de ser salva no banco
+        // NUNCA salvar senhas em texto plano ou registrar em logs
         $senha = password_hash($_POST['senha'], PASSWORD_DEFAULT);
         $perfil = $_POST['perfil'];
         $orgao_id = $_POST['orgao_id'];

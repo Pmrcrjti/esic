@@ -29,10 +29,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
             $db = Database::getInstance();
             $pdo = $db->getConnection();
 
+            // SEGURANÇA: Usar prepared statements para prevenir SQL Injection
             $stmt = $pdo->prepare("SELECT u.*, o.nome as orgao_nome FROM usuarios u LEFT JOIN orgaos o ON u.orgao_id = o.id WHERE u.email = ? AND u.ativo = 1");
             $stmt->execute([$usuario]);
             $user = $stmt->fetch();
 
+            // SEGURANÇA: Usar password_verify() para comparar senha de forma segura
+            // NUNCA comparar senhas diretamente ou registrar senhas em logs
             if ($user && password_verify($senha, $user['senha'])) {
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['user_name'] = $user['nome'];

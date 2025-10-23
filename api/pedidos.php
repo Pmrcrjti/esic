@@ -221,6 +221,8 @@ try {
 
                 if (!$usuario) {
                     // Criar novo usuário
+                    // SEGURANÇA: Criar senha temporária criptografada com password_hash()
+                    // A senha usa os últimos 6 dígitos do CPF/CNPJ (deve ser alterada pelo usuário)
                     $stmt = $pdo->prepare("
                         INSERT INTO usuarios (nome, email, cpf_cnpj, telefone, tipo_pessoa, tipo_usuario, senha_hash, ativo, email_verificado)
                         VALUES (?, ?, ?, ?, ?, 'cidadao', ?, 1, 0)
