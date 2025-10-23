@@ -56,7 +56,7 @@ if (isset($_SESSION['expires_at']) && $_SESSION['expires_at'] < time()) {
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" href="#meus-pedidos">
+                        <a class="nav-link" href="meus-pedidos.php">
                             <i class="bi bi-list-check"></i> Meus Pedidos
                         </a>
                     </li>
@@ -144,10 +144,17 @@ if (isset($_SESSION['expires_at']) && $_SESSION['expires_at'] < time()) {
     <!-- Meus Pedidos -->
     <section class="py-5" id="meus-pedidos">
         <div class="container">
-            <h2 class="mb-4"><i class="bi bi-list-check me-2"></i>Meus Pedidos</h2>
-            <div class="alert alert-info">
-                <i class="bi bi-info-circle me-2"></i>
-                Você ainda não possui pedidos cadastrados. Clique em "Fazer um Pedido" para começar.
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h2 class="mb-4"><i class="bi bi-list-check me-2"></i>Acompanhe Seus Pedidos</h2>
+                    <p class="text-muted">Acesse a área de pedidos para visualizar o status e detalhes de todas as suas solicitações de informação.</p>
+                    <a href="meus-pedidos.php" class="btn btn-primary">
+                        <i class="bi bi-list-check"></i> Ver Meus Pedidos
+                    </a>
+                </div>
+                <div class="col-md-4 text-center">
+                    <i class="bi bi-clipboard-check" style="font-size: 8rem; color: #667eea; opacity: 0.3;"></i>
+                </div>
             </div>
         </div>
     </section>
@@ -160,37 +167,52 @@ if (isset($_SESSION['expires_at']) && $_SESSION['expires_at'] < time()) {
                     <h5 class="modal-title"><i class="bi bi-file-earmark-plus me-2"></i>Novo Pedido de Informação</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-                <div class="modal-body">
-                    <form id="formNovoPedido">
+                <form method="POST" action="enviar-pedido.php">
+                    <div class="modal-body">
                         <div class="mb-3">
                             <label class="form-label">Título do Pedido <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" required placeholder="Ex: Informações sobre licitação 2024/001">
+                            <input type="text" name="titulo" class="form-control" required placeholder="Ex: Informações sobre licitação 2024/001">
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Descrição Detalhada <span class="text-danger">*</span></label>
-                            <textarea class="form-control" rows="5" required placeholder="Descreva detalhadamente a informação que você busca..."></textarea>
+                            <textarea name="descricao" class="form-control" rows="5" required placeholder="Descreva detalhadamente a informação que você busca..."></textarea>
+                            <small class="text-muted">Seja o mais específico possível para facilitar o atendimento.</small>
                         </div>
                         <div class="mb-3">
                             <label class="form-label">Órgão/Setor</label>
-                            <select class="form-select">
+                            <select name="orgao_id" class="form-select">
                                 <option value="">Não sei informar</option>
-                                <option>Secretaria de Educação</option>
-                                <option>Secretaria de Saúde</option>
-                                <option>Secretaria de Obras</option>
-                                <option>Gabinete do Prefeito</option>
+                                <?php
+                                try {
+                                    require_once 'app/config/Database.php';
+                                    $db = Database::getInstance();
+                                    $pdo = $db->getConnection();
+                                    $stmt = $pdo->query("SELECT id, nome, sigla FROM orgaos WHERE ativo = 1 ORDER BY nome");
+                                    $orgaos = $stmt->fetchAll();
+                                    foreach ($orgaos as $orgao) {
+                                        echo '<option value="' . $orgao['id'] . '">';
+                                        echo htmlspecialchars($orgao['sigla'] ? $orgao['sigla'] . ' - ' . $orgao['nome'] : $orgao['nome']);
+                                        echo '</option>';
+                                    }
+                                } catch (Exception $e) {
+                                    // Ignorar erro silenciosamente
+                                }
+                                ?>
                             </select>
+                            <small class="text-muted">Se não souber, deixe em branco que encaminharemos para o setor responsável.</small>
                         </div>
                         <div class="alert alert-warning">
-                            <small><strong>Importante:</strong> Não utilize o E-SIC para denúncias, reclamações ou sugestões. Para isso, utilize a Ouvidoria.</small>
+                            <i class="bi bi-exclamation-triangle me-2"></i>
+                            <strong>Importante:</strong> Não utilize o E-SIC para denúncias, reclamações ou sugestões. Para isso, utilize a Ouvidoria.
                         </div>
-                    </form>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                    <button type="submit" form="formNovoPedido" class="btn btn-primary">
-                        <i class="bi bi-send"></i> Enviar Pedido
-                    </button>
-                </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-send"></i> Enviar Pedido
+                        </button>
+                    </div>
+                </form>
             </div>
         </div>
     </div>

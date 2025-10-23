@@ -84,6 +84,33 @@ class Email
     }
 
     /**
+     * Envia e-mail de confirmação de pedido registrado
+     */
+    public function sendPedidoConfirmation($email, $nome, $protocolo, $titulo, $orgao, $prazo)
+    {
+        $subject = "Pedido Registrado - Protocolo: {$protocolo}";
+
+        $data_registro = date('d/m/Y H:i:s');
+
+        $message = $this->getEmailTemplate([
+            'titulo' => 'Pedido Registrado com Sucesso',
+            'saudacao' => "Olá, {$nome}",
+            'mensagem' => "Seu pedido de informação foi registrado com sucesso no sistema E-SIC da Prefeitura Municipal de Rio Claro - RJ.",
+            'detalhes' => [
+                'Protocolo' => $protocolo,
+                'Título' => $titulo,
+                'Órgão/Setor' => $orgao,
+                'Data de Registro' => $data_registro,
+                'Prazo de Resposta' => $prazo
+            ],
+            'observacao' => 'Guarde este número de protocolo para acompanhar seu pedido. O prazo máximo para resposta é de 20 dias úteis, podendo ser prorrogado por mais 10 dias mediante justificativa expressa.',
+            'rodape' => 'Você pode acompanhar o status do seu pedido acessando o portal E-SIC com suas credenciais.'
+        ]);
+
+        return $this->send($email, $subject, $message);
+    }
+
+    /**
      * Envia e-mail genérico
      */
     public function send($to, $subject, $message, $html = true)
@@ -140,9 +167,9 @@ class Email
     }
 
     /**
-     * Template HTML para e-mails
+     * Template HTML para e-mails (método público para uso externo)
      */
-    private function getEmailTemplate($data)
+    public function getEmailTemplate($data)
     {
         $detalhes_html = '';
         if (isset($data['detalhes']) && is_array($data['detalhes'])) {
