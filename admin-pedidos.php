@@ -285,14 +285,14 @@ try {
                                             <td>
                                                 <strong><?= htmlspecialchars($pedido['protocolo']) ?></strong>
                                             </td>
-                                            <td><?= htmlspecialchars($pedido['requerente_nome']) ?></td>
+                                            <td><?= htmlspecialchars($pedido['nome_solicitante'] ?? 'Não informado') ?></td>
                                             <td>
-                                                <div class="text-truncate" style="max-width: 300px;" title="<?= htmlspecialchars($pedido['assunto']) ?>">
-                                                    <?= htmlspecialchars($pedido['assunto']) ?>
+                                                <div class="text-truncate" style="max-width: 300px;" title="<?= htmlspecialchars($pedido['assunto'] ?? '') ?>">
+                                                    <?= htmlspecialchars($pedido['assunto'] ?? 'Sem assunto') ?>
                                                 </div>
                                             </td>
                                             <td>
-                                                <?= htmlspecialchars($pedido['orgao_sigla'] ?? $pedido['orgao_nome']) ?>
+                                                <?= htmlspecialchars($pedido['orgao_sigla'] ?? $pedido['orgao_nome'] ?? 'N/A') ?>
                                             </td>
                                             <td>
                                                 <?php
