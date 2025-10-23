@@ -12,6 +12,7 @@ if (isset($_SESSION['user_authenticated']) && $_SESSION['user_authenticated'] ==
 }
 
 require_once 'app/config/Database.php';
+require_once 'app/classes/Email.php';
 
 $error_message = '';
 $success_message = '';
@@ -44,6 +45,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
 
                 $stmt = $pdo->prepare("UPDATE usuarios SET ultimo_login = NOW() WHERE id = ?");
                 $stmt->execute([$user['id']]);
+
+                // Enviar e-mail de confirmação de login
+                try {
+                    $emailSender = new Email();
+                    $ip = $_SERVER['REMOTE_ADDR'] ?? 'Desconhecido';
+                    $emailSender->sendLoginConfirmationInternal(
+                        $user['email'],
+                        $user['nome'],
+                        $user['perfil'],
+                        $user['orgao_nome'] ?? 'N/A',
+                        $ip
+                    );
+                } catch (Exception $e) {
+                    error_log("Erro ao enviar e-mail de confirmação: " . $e->getMessage());
+                }
 
                 header('Location: dashboard.php');
                 exit;
@@ -83,6 +99,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 $_SESSION['user_type'] = 'cidadao';
                 $_SESSION['user_authenticated'] = true;
                 $_SESSION['expires_at'] = time() + (8 * 60 * 60);
+
+                // Enviar e-mail de confirmação de login
+                try {
+                    $emailSender = new Email();
+                    $ip = $_SERVER['REMOTE_ADDR'] ?? 'Desconhecido';
+                    $emailSender->sendLoginConfirmationCitizen(
+                        $email,
+                        $nome,
+                        $documento,
+                        $tipo_pessoa,
+                        $ip
+                    );
+                } catch (Exception $e) {
+                    error_log("Erro ao enviar e-mail de confirmação: " . $e->getMessage());
+                }
 
                 header('Location: index.php');
                 exit;
