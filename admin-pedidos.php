@@ -378,19 +378,19 @@ try {
                                                     <i class="bi bi-three-dots"></i>
                                                 </button>
                                                 <ul class="dropdown-menu">
-                                                    <li><a class="dropdown-item" href="#" onclick="alterarStatus(<?= $pedido['id'] ?>, 'em_analise')">
+                                                    <li><a class="dropdown-item" href="javascript:void(0)" onclick="alterarStatus(<?= $pedido['id'] ?>, 'em_analise'); return false;">
                                                             <i class="bi bi-clock"></i> Em Análise
                                                         </a></li>
-                                                    <li><a class="dropdown-item" href="#" onclick="alterarStatus(<?= $pedido['id'] ?>, 'respondido')">
+                                                    <li><a class="dropdown-item" href="javascript:void(0)" onclick="alterarStatus(<?= $pedido['id'] ?>, 'respondido'); return false;">
                                                             <i class="bi bi-check"></i> Marcar como Respondido
                                                         </a></li>
-                                                    <li><a class="dropdown-item" href="#" onclick="alterarStatus(<?= $pedido['id'] ?>, 'negado')">
+                                                    <li><a class="dropdown-item" href="javascript:void(0)" onclick="alterarStatus(<?= $pedido['id'] ?>, 'negado'); return false;">
                                                             <i class="bi bi-x"></i> Negar
                                                         </a></li>
                                                     <li>
                                                         <hr class="dropdown-divider">
                                                     </li>
-                                                    <li><a class="dropdown-item text-danger" href="#" onclick="cancelarPedido(<?= $pedido['id'] ?>)">
+                                                    <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="cancelarPedido(<?= $pedido['id'] ?>); return false;">
                                                             <i class="bi bi-trash"></i> Cancelar
                                                         </a></li>
                                                 </ul>
