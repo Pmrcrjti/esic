@@ -421,7 +421,7 @@ try {
 
     <!-- Scripts -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="assets/js/main.js"></script>
+    <script src="assets/js/main.js?v=<?= time() ?>"></script>
     <script>
         // Responder pedido
         function responderPedido(pedidoId) {
