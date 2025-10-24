@@ -4,7 +4,7 @@
  */
 
 // Aguarda o carregamento completo da página
-document.addEventListener('DOMContentLoaded', function() {
+document.addEventListener('DOMContentLoaded', function () {
     // Inicializar funcionalidades
     initFormValidation();
     initTooltips();
@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function() {
     initSmoothScroll();
     initBackToTop();
     initLogoFallback();
-    
+
     console.log('E-SIC Rio Claro: Sistema carregado com sucesso!');
 });
 
@@ -21,13 +21,13 @@ document.addEventListener('DOMContentLoaded', function() {
  */
 function initFormValidation() {
     const forms = document.querySelectorAll('.needs-validation');
-    
+
     forms.forEach(form => {
-        form.addEventListener('submit', function(event) {
+        form.addEventListener('submit', function (event) {
             if (!form.checkValidity()) {
                 event.preventDefault();
                 event.stopPropagation();
-                
+
                 // Encontrar o primeiro campo inválido e focar nele
                 const firstInvalid = form.querySelector(':invalid');
                 if (firstInvalid) {
@@ -35,14 +35,14 @@ function initFormValidation() {
                     firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
             }
-            
+
             form.classList.add('was-validated');
         });
-        
+
         // Validação em tempo real
         const inputs = form.querySelectorAll('input, textarea, select');
         inputs.forEach(input => {
-            input.addEventListener('blur', function() {
+            input.addEventListener('blur', function () {
                 if (this.checkValidity()) {
                     this.classList.remove('is-invalid');
                     this.classList.add('is-valid');
@@ -77,7 +77,7 @@ function initAnimations() {
             }
         });
     }, { threshold: 0.1 });
-    
+
     // Observar cards e elementos importantes
     const animatedElements = document.querySelectorAll('.card, .alert, .btn-group');
     animatedElements.forEach(el => observer.observe(el));
@@ -87,17 +87,23 @@ function initAnimations() {
  * Scroll suave para âncoras
  */
 function initSmoothScroll() {
-    const links = document.querySelectorAll('a[href^="#"]');
-    
+    // Seleciona links que começam com #, mas não são APENAS #
+    const links = document.querySelectorAll('a[href^="#"]:not([href="#"])');
+
     links.forEach(link => {
-        link.addEventListener('click', function(e) {
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                e.preventDefault();
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
+        link.addEventListener('click', function (e) {
+            const href = this.getAttribute('href');
+            try {
+                const target = document.querySelector(href);
+                if (target) {
+                    e.preventDefault();
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            } catch (error) {
+                console.error(`Erro ao tentar rolar para o seletor '${href}':`, error);
             }
         });
     });
@@ -124,9 +130,9 @@ function initBackToTop() {
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         `;
         document.body.appendChild(backToTopBtn);
-        
+
         // Mostrar/esconder baseado no scroll
-        window.addEventListener('scroll', function() {
+        window.addEventListener('scroll', function () {
             if (window.pageYOffset > 300) {
                 backToTopBtn.style.display = 'block';
                 backToTopBtn.classList.add('fade-in');
@@ -134,9 +140,9 @@ function initBackToTop() {
                 backToTopBtn.style.display = 'none';
             }
         });
-        
+
         // Ação do clique
-        backToTopBtn.addEventListener('click', function() {
+        backToTopBtn.addEventListener('click', function () {
             window.scrollTo({
                 top: 0,
                 behavior: 'smooth'
@@ -183,23 +189,23 @@ function formatPhone(input) {
 function initTableSearch(tableId, searchId) {
     const searchInput = document.getElementById(searchId);
     const table = document.getElementById(tableId);
-    
+
     if (searchInput && table) {
-        searchInput.addEventListener('keyup', function() {
+        searchInput.addEventListener('keyup', function () {
             const filter = this.value.toLowerCase();
             const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
-            
+
             for (let i = 0; i < rows.length; i++) {
                 const cells = rows[i].getElementsByTagName('td');
                 let found = false;
-                
+
                 for (let j = 0; j < cells.length; j++) {
                     if (cells[j].textContent.toLowerCase().indexOf(filter) > -1) {
                         found = true;
                         break;
                     }
                 }
-                
+
                 rows[i].style.display = found ? '' : 'none';
             }
         });
@@ -216,8 +222,8 @@ function showLoading(buttonElement, text = 'Processando...') {
         ${text}
     `;
     buttonElement.disabled = true;
-    
-    return function() {
+
+    return function () {
         buttonElement.innerHTML = originalText;
         buttonElement.disabled = false;
     };
@@ -236,7 +242,7 @@ function showToast(message, type = 'info', duration = 5000) {
         toastContainer.style.zIndex = '1055';
         document.body.appendChild(toastContainer);
     }
-    
+
     // Criar toast
     const toastId = 'toast-' + Date.now();
     const toastHTML = `
@@ -249,15 +255,15 @@ function showToast(message, type = 'info', duration = 5000) {
             <div class="toast-body">${message}</div>
         </div>
     `;
-    
+
     toastContainer.insertAdjacentHTML('beforeend', toastHTML);
-    
+
     const toastElement = document.getElementById(toastId);
     const toast = new bootstrap.Toast(toastElement, { delay: duration });
     toast.show();
-    
+
     // Remover após esconder
-    toastElement.addEventListener('hidden.bs.toast', function() {
+    toastElement.addEventListener('hidden.bs.toast', function () {
         this.remove();
     });
 }
@@ -276,9 +282,9 @@ function getToastIcon(type) {
  * Copiar texto para a área de transferência
  */
 function copyToClipboard(text, successMessage = 'Copiado!') {
-    navigator.clipboard.writeText(text).then(function() {
+    navigator.clipboard.writeText(text).then(function () {
         showToast(successMessage, 'success', 3000);
-    }).catch(function() {
+    }).catch(function () {
         // Fallback para navegadores mais antigos
         const textArea = document.createElement('textarea');
         textArea.value = text;
@@ -294,11 +300,11 @@ function copyToClipboard(text, successMessage = 'Copiado!') {
  * Máscara para campos de entrada
  */
 function applyMask(input, mask) {
-    input.addEventListener('input', function() {
+    input.addEventListener('input', function () {
         let value = this.value.replace(/\D/g, '');
         let maskedValue = '';
         let valueIndex = 0;
-        
+
         for (let i = 0; i < mask.length && valueIndex < value.length; i++) {
             if (mask[i] === '9') {
                 maskedValue += value[valueIndex];
@@ -307,7 +313,7 @@ function applyMask(input, mask) {
                 maskedValue += mask[i];
             }
         }
-        
+
         this.value = maskedValue;
     });
 }
@@ -320,11 +326,11 @@ function checkConnection() {
 }
 
 // Event listeners globais
-window.addEventListener('online', function() {
+window.addEventListener('online', function () {
     showToast('Conexão restaurada', 'success');
 });
 
-window.addEventListener('offline', function() {
+window.addEventListener('offline', function () {
     showToast('Conexão perdida. Verifique sua internet.', 'warning');
 });
 
@@ -333,10 +339,10 @@ window.addEventListener('offline', function() {
  */
 function initLogoFallback() {
     const logos = document.querySelectorAll('img[alt*="Logo"]');
-    
+
     logos.forEach(logo => {
         // Se o logo não carregar, criar um texto de fallback
-        logo.addEventListener('error', function() {
+        logo.addEventListener('error', function () {
             const fallback = document.createElement('div');
             fallback.className = 'logo-fallback d-inline-flex align-items-center';
             fallback.style.cssText = `
@@ -350,11 +356,11 @@ function initLogoFallback() {
                 text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
             `;
             fallback.textContent = 'RIO CLARO';
-            
+
             this.parentNode.insertBefore(fallback, this);
             this.style.display = 'none';
         });
-        
+
         // Verificar se o logo já falhou ao carregar
         if (logo.complete && logo.naturalHeight === 0) {
             logo.dispatchEvent(new Event('error'));

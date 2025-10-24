@@ -13,6 +13,7 @@ if (isset($_SESSION['user_authenticated']) && $_SESSION['user_authenticated'] ==
 
 require_once 'app/config/Database.php';
 require_once 'app/classes/Email.php';
+require_once 'app/helpers/FlashMessage.php';
 
 $error_message = '';
 $success_message = '';
@@ -63,6 +64,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 } catch (Exception $e) {
                     error_log("Erro ao enviar e-mail de confirmação: " . $e->getMessage());
                 }
+
+                // Definir mensagem de sucesso via flash message (POST/SESSION)
+                FlashMessage::success("Bem-vindo, {$user['nome']}! Login realizado com sucesso.");
 
                 header('Location: dashboard.php');
                 exit;
