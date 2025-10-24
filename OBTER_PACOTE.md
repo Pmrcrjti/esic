@@ -160,4 +160,3 @@ Após instalar, você terá acesso a:
 ---
 
 **🎉 Pronto! Você tem tudo que precisa para continuar o desenvolvimento no Mac!**
-
