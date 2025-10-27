@@ -1,10 +1,17 @@
 <?php
 
+namespace App\Controllers;
+
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../models/Pedido.php';
 require_once __DIR__ . '/../models/Recurso.php';
 require_once __DIR__ . '/../models/Usuario.php';
 require_once __DIR__ . '/../models/AuthLog.php';
+
+use App\Models\Pedido;
+use App\Models\Recurso;
+use App\Models\Usuario;
+use Exception;
 
 class ApiController extends BaseController
 {
@@ -23,7 +30,7 @@ class ApiController extends BaseController
         header('Access-Control-Allow-Origin: *');
         header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
         header('Access-Control-Allow-Headers: Content-Type, Authorization');
-        
+
         // Responder OPTIONS para CORS
         if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
             http_response_code(200);
@@ -38,23 +45,23 @@ class ApiController extends BaseController
     {
         $headers = getallheaders();
         $token = null;
-        
+
         if (isset($headers['Authorization'])) {
             $authHeader = $headers['Authorization'];
             if (strpos($authHeader, 'Bearer ') === 0) {
                 $token = substr($authHeader, 7);
             }
         }
-        
+
         if (!$token) {
             return $this->jsonError('Token de autorização necessário', 401);
         }
-        
+
         $userData = $this->auth->verifyJWT($token);
         if (!$userData) {
             return $this->jsonError('Token inválido', 401);
         }
-        
+
         return true;
     }
 
@@ -64,16 +71,16 @@ class ApiController extends BaseController
     public function pedidos()
     {
         if (!$this->requireApiAuth()) return;
-        
+
         try {
             $page = (int)($_GET['page'] ?? 1);
             $limit = min((int)($_GET['limit'] ?? 20), 100); // Máximo 100 por página
             $filters = $this->getApiFilters();
-            
+
             $pedidoModel = new Pedido();
             $pedidos = $pedidoModel->findAllWithPagination($filters, $page, $limit);
             $total = $pedidoModel->count($filters);
-            
+
             return $this->jsonSuccess([
                 'pedidos' => $pedidos,
                 'pagination' => [
@@ -96,15 +103,15 @@ class ApiController extends BaseController
     public function pedido($id)
     {
         if (!$this->requireApiAuth()) return;
-        
+
         try {
             $pedidoModel = new Pedido();
             $pedido = $pedidoModel->findById($id);
-            
+
             if (!$pedido) {
                 return $this->jsonError('Pedido não encontrado', 404);
             }
-            
+
             return $this->jsonSuccess(['pedido' => $pedido]);
         } catch (Exception $e) {
             return $this->jsonError('Erro ao buscar pedido: ' . $e->getMessage());
@@ -117,14 +124,14 @@ class ApiController extends BaseController
     public function createPedido()
     {
         if (!$this->requireApiAuth()) return;
-        
+
         try {
             $data = $this->getJsonInput();
-            
+
             if (!$data) {
                 return $this->jsonError('Dados JSON inválidos', 400);
             }
-            
+
             // Validar dados obrigatórios
             $required = ['nome_solicitante', 'email', 'assunto', 'descricao'];
             foreach ($required as $field) {
@@ -132,9 +139,9 @@ class ApiController extends BaseController
                     return $this->jsonError("Campo obrigatório: {$field}", 400);
                 }
             }
-            
+
             $pedidoModel = new Pedido();
-            
+
             // Preparar dados para criação
             $pedidoData = [
                 'protocolo' => $pedidoModel->generateProtocol(),
@@ -147,15 +154,15 @@ class ApiController extends BaseController
                 'prazo_resposta' => $pedidoModel->calculateDeadline(),
                 'ip_solicitante' => $_SERVER['REMOTE_ADDR'] ?? 'unknown'
             ];
-            
+
             $pedidoId = $pedidoModel->create($pedidoData);
-            
+
             if ($pedidoId) {
                 $pedido = $pedidoModel->findById($pedidoId);
-                
+
                 // Enviar email de confirmação (implementar)
                 $this->sendConfirmationEmail($pedido);
-                
+
                 return $this->jsonSuccess([
                     'message' => 'Pedido criado com sucesso',
                     'pedido' => $pedido
@@ -174,42 +181,42 @@ class ApiController extends BaseController
     public function updatePedido($id)
     {
         if (!$this->requireApiAuth()) return;
-        
+
         try {
             $data = $this->getJsonInput();
-            
+
             if (!$data) {
                 return $this->jsonError('Dados JSON inválidos', 400);
             }
-            
+
             $pedidoModel = new Pedido();
             $pedido = $pedidoModel->findById($id);
-            
+
             if (!$pedido) {
                 return $this->jsonError('Pedido não encontrado', 404);
             }
-            
+
             // Filtrar apenas campos permitidos para atualização
             $allowedFields = ['status', 'resposta', 'respondido_por'];
             $updateData = [];
-            
+
             foreach ($allowedFields as $field) {
                 if (isset($data[$field])) {
                     $updateData[$field] = $data[$field];
                 }
             }
-            
+
             if (empty($updateData)) {
                 return $this->jsonError('Nenhum campo válido para atualização', 400);
             }
-            
+
             // Se está respondendo, adicionar data de resposta
             if (isset($updateData['resposta'])) {
                 $updateData['data_resposta'] = date('Y-m-d H:i:s');
             }
-            
+
             $success = $pedidoModel->update($id, $updateData);
-            
+
             if ($success) {
                 $pedidoAtualizado = $pedidoModel->findById($id);
                 return $this->jsonSuccess([
@@ -232,11 +239,11 @@ class ApiController extends BaseController
         try {
             $pedidoModel = new Pedido();
             $pedido = $pedidoModel->findByProtocol($protocolo);
-            
+
             if (!$pedido) {
                 return $this->jsonError('Pedido não encontrado', 404);
             }
-            
+
             // Para busca pública, retornar apenas dados básicos
             $publicData = [
                 'protocolo' => $pedido['protocolo'],
@@ -246,7 +253,7 @@ class ApiController extends BaseController
                 'prazo_resposta' => $pedido['prazo_resposta'],
                 'data_resposta' => $pedido['data_resposta']
             ];
-            
+
             return $this->jsonSuccess(['pedido' => $publicData]);
         } catch (Exception $e) {
             return $this->jsonError('Erro ao buscar pedido: ' . $e->getMessage());
@@ -259,16 +266,16 @@ class ApiController extends BaseController
     public function recursos()
     {
         if (!$this->requireApiAuth()) return;
-        
+
         try {
             $page = (int)($_GET['page'] ?? 1);
             $limit = min((int)($_GET['limit'] ?? 20), 100);
             $filters = $this->getApiFilters();
-            
+
             $recursoModel = new Recurso();
             $recursos = $recursoModel->findAllWithPagination($filters, $page, $limit);
             $total = $recursoModel->count($filters);
-            
+
             return $this->jsonSuccess([
                 'recursos' => $recursos,
                 'pagination' => [
@@ -289,14 +296,14 @@ class ApiController extends BaseController
     public function createRecurso()
     {
         if (!$this->requireApiAuth()) return;
-        
+
         try {
             $data = $this->getJsonInput();
-            
+
             if (!$data) {
                 return $this->jsonError('Dados JSON inválidos', 400);
             }
-            
+
             // Validar dados obrigatórios
             $required = ['pedido_id', 'tipo', 'justificativa'];
             foreach ($required as $field) {
@@ -304,22 +311,22 @@ class ApiController extends BaseController
                     return $this->jsonError("Campo obrigatório: {$field}", 400);
                 }
             }
-            
+
             // Verificar se o pedido existe
             $pedidoModel = new Pedido();
             $pedido = $pedidoModel->findById($data['pedido_id']);
-            
+
             if (!$pedido) {
                 return $this->jsonError('Pedido não encontrado', 404);
             }
-            
+
             $recursoModel = new Recurso();
-            
+
             // Verificar se pode criar recurso
             if (!$recursoModel->canCreateRecurso($data['pedido_id'], $data['tipo'])) {
                 return $this->jsonError('Não é possível criar recurso para este pedido', 400);
             }
-            
+
             $recursoData = [
                 'pedido_id' => $data['pedido_id'],
                 'tipo' => $data['tipo'],
@@ -327,9 +334,9 @@ class ApiController extends BaseController
                 'status' => 'em_andamento',
                 'prazo_resposta' => $recursoModel->calculateDeadline($data['tipo'])
             ];
-            
+
             $recursoId = $recursoModel->create($recursoData);
-            
+
             if ($recursoId) {
                 $recurso = $recursoModel->findById($recursoId);
                 return $this->jsonSuccess([
@@ -350,11 +357,11 @@ class ApiController extends BaseController
     public function stats()
     {
         if (!$this->requireApiAuth()) return;
-        
+
         try {
             $pedidoModel = new Pedido();
             $recursoModel = new Recurso();
-            
+
             $stats = [
                 'pedidos' => [
                     'total' => $pedidoModel->count(),
@@ -380,7 +387,7 @@ class ApiController extends BaseController
                     ])
                 ]
             ];
-            
+
             return $this->jsonSuccess($stats);
         } catch (Exception $e) {
             return $this->jsonError('Erro ao obter estatísticas: ' . $e->getMessage());
@@ -416,7 +423,7 @@ class ApiController extends BaseController
                     'endereco' => $_ENV['CONTACT_ADDRESS'] ?? ''
                 ]
             ];
-            
+
             return $this->jsonSuccess($config);
         } catch (Exception $e) {
             return $this->jsonError('Erro ao obter configurações: ' . $e->getMessage());
@@ -430,17 +437,17 @@ class ApiController extends BaseController
     {
         try {
             $data = $this->getJsonInput();
-            
+
             if (!$data || empty($data['email']) || empty($data['password'])) {
                 return $this->jsonError('Email e senha são obrigatórios', 400);
             }
-            
+
             $loginResult = $this->auth->login($data['email'], $data['password']);
-            
+
             if ($loginResult['success']) {
                 $user = $this->auth->user();
                 $token = $this->auth->generateJWT($user);
-                
+
                 return $this->jsonSuccess([
                     'message' => 'Login realizado com sucesso',
                     'token' => $token,
@@ -461,11 +468,11 @@ class ApiController extends BaseController
     public function refreshToken()
     {
         if (!$this->requireApiAuth()) return;
-        
+
         try {
             $user = $this->auth->user();
             $newToken = $this->auth->generateJWT($user);
-            
+
             return $this->jsonSuccess([
                 'token' => $newToken,
                 'expires_in' => 3600
@@ -480,23 +487,23 @@ class ApiController extends BaseController
     private function getApiFilters()
     {
         $filters = [];
-        
+
         if (!empty($_GET['status'])) {
             $filters['status'] = $_GET['status'];
         }
-        
+
         if (!empty($_GET['data_inicio'])) {
             $filters['data_inicio'] = $_GET['data_inicio'];
         }
-        
+
         if (!empty($_GET['data_fim'])) {
             $filters['data_fim'] = $_GET['data_fim'];
         }
-        
+
         if (!empty($_GET['search'])) {
             $filters['q'] = $_GET['search'];
         }
-        
+
         return $filters;
     }
 

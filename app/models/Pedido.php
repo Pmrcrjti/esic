@@ -264,4 +264,46 @@ class Pedido extends BaseModel
                 ORDER BY prazo_atendimento ASC";
         return $this->db->fetchAll($sql, [$dias]);
     }
+
+    /**
+     * Gerar protocolo único
+     */
+    public function generateProtocol()
+    {
+        $year = date('Y');
+        $randomPart = strtoupper(substr(md5(uniqid()), 0, 6));
+        $sequencePart = str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
+        return "{$year}-{$randomPart}-{$sequencePart}";
+    }
+
+    /**
+     * Calcular prazo de resposta (20 dias úteis)
+     */
+    public function calculateDeadline()
+    {
+        $businessDays = 20;
+        $count = 0;
+        $date = new \DateTime();
+
+        while ($count < $businessDays) {
+            $date->modify('+1 day');
+            $weekDay = $date->format('N');
+
+            // Pular fins de semana (6 = sábado, 7 = domingo)
+            if ($weekDay < 6) {
+                $count++;
+            }
+        }
+
+        return $date->format('Y-m-d H:i:s');
+    }
+
+    /**
+     * Buscar pedido por protocolo
+     */
+    public function findByProtocol($protocolo)
+    {
+        $sql = "SELECT * FROM {$this->table} WHERE protocolo = ? LIMIT 1";
+        return $this->db->fetchOne($sql, [$protocolo]);
+    }
 }
