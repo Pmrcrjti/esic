@@ -1,10 +1,16 @@
 <?php
 
+namespace App\Controllers;
+
 require_once __DIR__ . '/BaseController.php';
 require_once __DIR__ . '/../models/Usuario.php';
 require_once __DIR__ . '/../models/AuthLog.php';
 require_once __DIR__ . '/../config/Auth.php';
 require_once __DIR__ . '/../config/OAuthHandler.php';
+
+use App\Models\Usuario;
+use App\Models\AuthLog;
+use Exception;
 
 class AuthController extends BaseController
 {
@@ -59,7 +65,7 @@ class AuthController extends BaseController
 
             // Tentar autenticar
             $result = $this->auth->attempt($email, $password, $remember);
-            
+
             if (!$result['success']) {
                 $this->logFailedLogin($email);
                 throw new Exception($result['message']);
@@ -77,12 +83,11 @@ class AuthController extends BaseController
             } else {
                 $redirectUrl = $_SESSION['intended_url'] ?? '/';
             }
-            
+
             unset($_SESSION['intended_url']);
-            
+
             $this->success('Login realizado com sucesso');
             $this->redirect($redirectUrl);
-            
         } catch (Exception $e) {
             $this->error($e->getMessage());
             $this->render('auth/login', [
@@ -101,7 +106,7 @@ class AuthController extends BaseController
             $user = $this->auth->user();
             $this->logLogout($user);
         }
-        
+
         $this->auth->logout();
         $this->success('Logout realizado com sucesso');
         $this->redirect('/');
@@ -159,7 +164,7 @@ class AuthController extends BaseController
                     'created_user_id' => $userId,
                     'created_user_email' => $data['email']
                 ]);
-                
+
                 $this->success('Usuário criado com sucesso');
                 $this->redirect('/admin/usuarios');
             } else {
@@ -227,7 +232,6 @@ class AuthController extends BaseController
 
             $this->success('Instruções para redefinir sua senha foram enviadas para seu email.');
             $this->redirect('/auth/login');
-
         } catch (Exception $e) {
             $this->error($e->getMessage());
             $this->render('auth/forgot-password', [
@@ -301,7 +305,6 @@ class AuthController extends BaseController
             } else {
                 throw new Exception('Erro ao redefinir senha');
             }
-
         } catch (Exception $e) {
             $this->error($e->getMessage());
             $this->render('auth/reset-password', [
@@ -317,7 +320,7 @@ class AuthController extends BaseController
     public function googleLogin()
     {
         try {
-            $oauth = new OAuthHandler();
+            $oauth = new \OAuthHandler();
             $authUrl = $oauth->getGoogleAuthUrl();
             header('Location: ' . $authUrl);
             exit;
@@ -334,12 +337,12 @@ class AuthController extends BaseController
     {
         try {
             $code = $_GET['code'] ?? null;
-            
+
             if (!$code) {
                 throw new Exception('Código de autorização não recebido');
             }
 
-            $oauth = new OAuthHandler();
+            $oauth = new \OAuthHandler();
             $userInfo = $oauth->handleGoogleCallback($code);
 
             // Buscar ou criar usuário
@@ -356,7 +359,7 @@ class AuthController extends BaseController
                     'ativo' => 1,
                     'email_verificado' => 1
                 ];
-                
+
                 $userId = $usuarioModel->create($userData);
                 $user = $usuarioModel->findById($userId);
             } else {
@@ -373,7 +376,6 @@ class AuthController extends BaseController
 
             $this->success('Login com Google realizado com sucesso');
             $this->redirect('/');
-
         } catch (Exception $e) {
             $this->error('Erro no login com Google: ' . $e->getMessage());
             $this->redirect('/auth/login');
@@ -386,7 +388,7 @@ class AuthController extends BaseController
     public function govbrLogin()
     {
         try {
-            $oauth = new OAuthHandler();
+            $oauth = new \OAuthHandler();
             $authUrl = $oauth->getGovBrAuthUrl();
             header('Location: ' . $authUrl);
             exit;
@@ -403,12 +405,12 @@ class AuthController extends BaseController
     {
         try {
             $code = $_GET['code'] ?? null;
-            
+
             if (!$code) {
                 throw new Exception('Código de autorização não recebido');
             }
 
-            $oauth = new OAuthHandler();
+            $oauth = new \OAuthHandler();
             $userInfo = $oauth->handleGovBrCallback($code);
 
             // Buscar ou criar usuário
@@ -426,7 +428,7 @@ class AuthController extends BaseController
                     'ativo' => 1,
                     'email_verificado' => 1
                 ];
-                
+
                 $userId = $usuarioModel->create($userData);
                 $user = $usuarioModel->findById($userId);
             } else {
@@ -443,7 +445,6 @@ class AuthController extends BaseController
 
             $this->success('Login com Gov.br realizado com sucesso');
             $this->redirect('/');
-
         } catch (Exception $e) {
             $this->error('Erro no login com Gov.br: ' . $e->getMessage());
             $this->redirect('/auth/login');
@@ -524,7 +525,7 @@ class AuthController extends BaseController
 
     private function validateResetToken($token)
     {
-        $user = $this->db->selectOne(
+        $user = $this->db->fetch(
             "SELECT * FROM usuarios WHERE reset_token = ? AND reset_token_expires > NOW()",
             [$token]
         );
