@@ -11,12 +11,12 @@ abstract class BaseModel
     protected $primaryKey = 'id';
     protected $fillable = [];
     protected $timestamps = true;
-    
+
     public function __construct()
     {
         $this->db = Database::getInstance();
     }
-    
+
     /**
      * Get all records
      */
@@ -25,16 +25,122 @@ abstract class BaseModel
         $sql = "SELECT * FROM {$this->table}";
         return $this->db->fetchAll($sql);
     }
-    
+
     /**
-     * Find record by ID
+     * Find record by ID (alias)
      */
-    public function find($id)
+    public function findById($id)
     {
-        $sql = "SELECT * FROM {$this->table} WHERE {$this->primaryKey} = ?";
-        return $this->db->fetch($sql, [$id]);
+        return $this->find($id);
     }
-    
+
+    /**
+     * Find all records with optional filters and pagination
+     */
+    public function findAll($filters = [], $orderBy = '', $limit = null)
+    {
+        $sql = "SELECT * FROM {$this->table}";
+        $params = [];
+        $conditions = [];
+
+        // Build WHERE clause from filters
+        if (!empty($filters)) {
+            foreach ($filters as $column => $value) {
+                if (is_array($value)) {
+                    // IN clause for array values
+                    $placeholders = implode(',', array_fill(0, count($value), '?'));
+                    $conditions[] = "{$column} IN ({$placeholders})";
+                    $params = array_merge($params, $value);
+                } else {
+                    $conditions[] = "{$column} = ?";
+                    $params[] = $value;
+                }
+            }
+
+            if (!empty($conditions)) {
+                $sql .= " WHERE " . implode(" AND ", $conditions);
+            }
+        }
+
+        // Add ORDER BY
+        if (!empty($orderBy)) {
+            $sql .= " ORDER BY {$orderBy}";
+        }
+
+        // Add LIMIT
+        if ($limit !== null) {
+            $sql .= " LIMIT {$limit}";
+        }
+
+        return $this->db->fetchAll($sql, $params);
+    }
+
+    /**
+     * Find all with pagination support
+     */
+    public function findAllWithPagination($filters = [], $page = 1, $limit = 25, $orderBy = 'id DESC')
+    {
+        $page = max(1, (int) $page);
+        $offset = ($page - 1) * $limit;
+
+        $sql = "SELECT * FROM {$this->table}";
+        $params = [];
+        $conditions = [];
+
+        // Build WHERE clause
+        if (!empty($filters)) {
+            foreach ($filters as $column => $value) {
+                if (is_array($value)) {
+                    $placeholders = implode(',', array_fill(0, count($value), '?'));
+                    $conditions[] = "{$column} IN ({$placeholders})";
+                    $params = array_merge($params, $value);
+                } else {
+                    $conditions[] = "{$column} = ?";
+                    $params[] = $value;
+                }
+            }
+
+            if (!empty($conditions)) {
+                $sql .= " WHERE " . implode(" AND ", $conditions);
+            }
+        }
+
+        // Add ORDER BY and LIMIT
+        $sql .= " ORDER BY {$orderBy} LIMIT {$offset}, {$limit}";
+
+        return $this->db->fetchAll($sql, $params);
+    }
+
+    /**
+     * Count records with optional filters
+     */
+    public function count($filters = [])
+    {
+        $sql = "SELECT COUNT(*) as total FROM {$this->table}";
+        $params = [];
+        $conditions = [];
+
+        if (!empty($filters)) {
+            foreach ($filters as $column => $value) {
+                if (is_array($value)) {
+                    $placeholders = implode(',', array_fill(0, count($value), '?'));
+                    $conditions[] = "{$column} IN ({$placeholders})";
+                    $params = array_merge($params, $value);
+                } else {
+                    $conditions[] = "{$column} = ?";
+                    $params[] = $value;
+                }
+            }
+
+            if (!empty($conditions)) {
+                $sql .= " WHERE " . implode(" AND ", $conditions);
+            }
+        }
+
+        $result = $this->db->fetch($sql, $params);
+        return (int) ($result['total'] ?? 0);
+    }
+
     /**
      * Find record by column
      */
@@ -43,7 +149,7 @@ abstract class BaseModel
         $sql = "SELECT * FROM {$this->table} WHERE {$column} = ?";
         return $this->db->fetch($sql, [$value]);
     }
-    
+
     /**
      * Find multiple records by column
      */
@@ -52,37 +158,37 @@ abstract class BaseModel
         $sql = "SELECT * FROM {$this->table} WHERE {$column} = ?";
         return $this->db->fetchAll($sql, [$value]);
     }
-    
+
     /**
      * Create new record
      */
     public function create($data)
     {
         $data = $this->filterFillable($data);
-        
+
         if ($this->timestamps) {
             $data['created_at'] = date('Y-m-d H:i:s');
             $data['updated_at'] = date('Y-m-d H:i:s');
         }
-        
+
         return $this->db->insert($this->table, $data);
     }
-    
+
     /**
      * Update record
      */
     public function update($id, $data)
     {
         $data = $this->filterFillable($data);
-        
+
         if ($this->timestamps) {
             $data['updated_at'] = date('Y-m-d H:i:s');
         }
-        
+
         $where = "{$this->primaryKey} = ?";
         return $this->db->update($this->table, $data, $where, [$id]);
     }
-    
+
     /**
      * Delete record
      */
@@ -91,7 +197,7 @@ abstract class BaseModel
         $where = "{$this->primaryKey} = ?";
         return $this->db->delete($this->table, $where, [$id]);
     }
-    
+
     /**
      * Count records
      */
@@ -101,11 +207,11 @@ abstract class BaseModel
         if (!empty($where)) {
             $sql .= " WHERE {$where}";
         }
-        
+
         $result = $this->db->fetch($sql, $params);
         return (int) $result['total'];
     }
-    
+
     /**
      * Check if record exists
      */
@@ -113,16 +219,16 @@ abstract class BaseModel
     {
         $sql = "SELECT COUNT(*) as total FROM {$this->table} WHERE {$column} = ?";
         $params = [$value];
-        
+
         if ($excludeId !== null) {
             $sql .= " AND {$this->primaryKey} != ?";
             $params[] = $excludeId;
         }
-        
+
         $result = $this->db->fetch($sql, $params);
         return $result['total'] > 0;
     }
-    
+
     /**
      * Get paginated results
      */
@@ -130,23 +236,23 @@ abstract class BaseModel
     {
         $page = max(1, (int) $page);
         $offset = ($page - 1) * $perPage;
-        
+
         // Count total records
         $countSql = "SELECT COUNT(*) as total FROM {$this->table}";
         if (!empty($where)) {
             $countSql .= " WHERE {$where}";
         }
         $total = $this->db->fetch($countSql, $params)['total'];
-        
+
         // Get paginated data
         $sql = "SELECT * FROM {$this->table}";
         if (!empty($where)) {
             $sql .= " WHERE {$where}";
         }
         $sql .= " LIMIT {$offset}, {$perPage}";
-        
+
         $data = $this->db->fetchAll($sql, $params);
-        
+
         return [
             'data' => $data,
             'total' => $total,
@@ -156,7 +262,7 @@ abstract class BaseModel
             'has_more' => $page < ceil($total / $perPage)
         ];
     }
-    
+
     /**
      * Execute raw query
      */
@@ -164,7 +270,7 @@ abstract class BaseModel
     {
         return $this->db->query($sql, $params);
     }
-    
+
     /**
      * Execute raw select query
      */
@@ -172,7 +278,7 @@ abstract class BaseModel
     {
         return $this->db->fetchAll($sql, $params);
     }
-    
+
     /**
      * Filter data to only include fillable fields
      */
@@ -181,10 +287,10 @@ abstract class BaseModel
         if (empty($this->fillable)) {
             return $data;
         }
-        
+
         return array_intersect_key($data, array_flip($this->fillable));
     }
-    
+
     /**
      * Begin database transaction
      */
@@ -192,7 +298,7 @@ abstract class BaseModel
     {
         return $this->db->beginTransaction();
     }
-    
+
     /**
      * Commit database transaction
      */
@@ -200,7 +306,7 @@ abstract class BaseModel
     {
         return $this->db->commit();
     }
-    
+
     /**
      * Rollback database transaction
      */
@@ -208,7 +314,7 @@ abstract class BaseModel
     {
         return $this->db->rollback();
     }
-    
+
     /**
      * Get table name
      */
@@ -216,7 +322,7 @@ abstract class BaseModel
     {
         return $this->table;
     }
-    
+
     /**
      * Get primary key
      */
@@ -224,7 +330,7 @@ abstract class BaseModel
     {
         return $this->primaryKey;
     }
-    
+
     /**
      * Soft delete (mark as deleted)
      */
@@ -232,7 +338,7 @@ abstract class BaseModel
     {
         return $this->update($id, ['deleted_at' => date('Y-m-d H:i:s')]);
     }
-    
+
     /**
      * Restore soft deleted record
      */
@@ -240,7 +346,7 @@ abstract class BaseModel
     {
         return $this->update($id, ['deleted_at' => null]);
     }
-    
+
     /**
      * Get only non-deleted records
      */

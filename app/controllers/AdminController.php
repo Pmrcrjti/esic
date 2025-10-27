@@ -6,6 +6,10 @@ require_once __DIR__ . '/../models/Pedido.php';
 require_once __DIR__ . '/../models/Recurso.php';
 require_once __DIR__ . '/../models/AuthLog.php';
 
+use App\Models\Pedido;
+use App\Models\Recurso;
+use App\Models\Usuario;
+
 class AdminController extends BaseController
 {
     public function __construct()
@@ -25,7 +29,7 @@ class AdminController extends BaseController
             $recentRequests = $this->getRecentRequests();
             $pendingRequests = $this->getPendingRequests();
             $systemAlerts = $this->getSystemAlerts();
-            
+
             $this->render('admin/dashboard', [
                 'title' => 'Dashboard Administrativo',
                 'stats' => $stats,
@@ -47,11 +51,11 @@ class AdminController extends BaseController
             $page = (int)($_GET['page'] ?? 1);
             $limit = 25;
             $filters = $this->getFilters();
-            
+
             $pedidoModel = new Pedido();
             $pedidos = $pedidoModel->findAllWithPagination($filters, $page, $limit);
             $total = $pedidoModel->count($filters);
-            
+
             $this->render('admin/pedidos/list', [
                 'title' => 'Gerenciar Pedidos',
                 'pedidos' => $pedidos,
@@ -71,16 +75,16 @@ class AdminController extends BaseController
         try {
             $pedidoModel = new Pedido();
             $pedido = $pedidoModel->findById($id);
-            
+
             if (!$pedido) {
                 $this->error('Pedido não encontrado', 404);
                 return;
             }
-            
+
             $recursos = $this->getRecursosByPedido($id);
             $timeline = $this->getPedidoTimeline($id);
             $attachments = $this->getPedidoAttachments($id);
-            
+
             $this->render('admin/pedidos/view', [
                 'title' => 'Pedido #' . $pedido['protocolo'],
                 'pedido' => $pedido,
@@ -105,26 +109,26 @@ class AdminController extends BaseController
 
         try {
             $data = $this->validatePedidoProcess($_POST);
-            
+
             if (!$data['valid']) {
                 $this->error('Dados inválidos: ' . implode(', ', $data['errors']));
                 return;
             }
-            
+
             $pedidoModel = new Pedido();
             $pedido = $pedidoModel->findById($id);
-            
+
             if (!$pedido) {
                 $this->error('Pedido não encontrado', 404);
                 return;
             }
-            
+
             // Processar anexos se houver
             $attachments = [];
             if (!empty($_FILES['anexos']['name'][0])) {
                 $attachments = $this->handleFileUploads($_FILES['anexos'], 'responses');
             }
-            
+
             // Atualizar pedido
             $updateData = [
                 'status' => $data['data']['status'],
@@ -133,9 +137,9 @@ class AdminController extends BaseController
                 'data_resposta' => date('Y-m-d H:i:s'),
                 'anexos_resposta' => !empty($attachments) ? json_encode($attachments) : null
             ];
-            
+
             $success = $pedidoModel->update($id, $updateData);
-            
+
             if ($success) {
                 // Registrar no log
                 $this->logAction('pedido_processed', [
@@ -143,10 +147,10 @@ class AdminController extends BaseController
                     'protocolo' => $pedido['protocolo'],
                     'status' => $data['data']['status']
                 ]);
-                
+
                 // Enviar notificação por email
                 $this->sendPedidoStatusEmail($pedido, $updateData);
-                
+
                 $this->success('Pedido processado com sucesso');
                 $this->redirect('/admin/pedidos/' . $id);
             } else {
@@ -166,11 +170,11 @@ class AdminController extends BaseController
             $page = (int)($_GET['page'] ?? 1);
             $limit = 25;
             $filters = $this->getFilters();
-            
+
             $recursoModel = new Recurso();
             $recursos = $recursoModel->findAllWithPagination($filters, $page, $limit);
             $total = $recursoModel->count($filters);
-            
+
             $this->render('admin/recursos/list', [
                 'title' => 'Gerenciar Recursos',
                 'recursos' => $recursos,
@@ -194,35 +198,35 @@ class AdminController extends BaseController
 
         try {
             $data = $this->validateRecursoProcess($_POST);
-            
+
             if (!$data['valid']) {
                 $this->error('Dados inválidos: ' . implode(', ', $data['errors']));
                 return;
             }
-            
+
             $recursoModel = new Recurso();
             $recurso = $recursoModel->findById($id);
-            
+
             if (!$recurso) {
                 $this->error('Recurso não encontrado', 404);
                 return;
             }
-            
+
             $updateData = [
                 'status' => $data['data']['status'],
                 'decisao' => $data['data']['decisao'],
                 'decidido_por' => $this->user['id'],
                 'data_decisao' => date('Y-m-d H:i:s')
             ];
-            
+
             $success = $recursoModel->update($id, $updateData);
-            
+
             if ($success) {
                 $this->logAction('recurso_processed', [
                     'recurso_id' => $id,
                     'status' => $data['data']['status']
                 ]);
-                
+
                 $this->success('Recurso processado com sucesso');
                 $this->redirect('/admin/recursos/' . $id);
             } else {
@@ -239,11 +243,11 @@ class AdminController extends BaseController
     public function usuarios()
     {
         $this->requireRole(['administrador']);
-        
+
         try {
             $usuarioModel = new Usuario();
             $usuarios = $usuarioModel->findAll(['tipo' => ['administrador', 'operador']]);
-            
+
             $this->render('admin/usuarios/list', [
                 'title' => 'Gerenciar Usuários',
                 'usuarios' => $usuarios
@@ -259,19 +263,19 @@ class AdminController extends BaseController
     public function createUser()
     {
         $this->requireRole(['administrador']);
-        
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $data = $this->validateUserData($_POST);
-                
+
                 if (!$data['valid']) {
                     $this->error('Dados inválidos: ' . implode(', ', $data['errors']));
                     return;
                 }
-                
+
                 $usuarioModel = new Usuario();
                 $userId = $usuarioModel->create($data['data']);
-                
+
                 if ($userId) {
                     $this->logAction('user_created', ['user_id' => $userId]);
                     $this->success('Usuário criado com sucesso');
@@ -295,26 +299,26 @@ class AdminController extends BaseController
     public function editUser($id)
     {
         $this->requireRole(['administrador']);
-        
+
         try {
             $usuarioModel = new Usuario();
             $usuario = $usuarioModel->findById($id);
-            
+
             if (!$usuario) {
                 $this->error('Usuário não encontrado', 404);
                 return;
             }
-            
+
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $data = $this->validateUserData($_POST, $id);
-                
+
                 if (!$data['valid']) {
                     $this->error('Dados inválidos: ' . implode(', ', $data['errors']));
                     return;
                 }
-                
+
                 $success = $usuarioModel->update($id, $data['data']);
-                
+
                 if ($success) {
                     $this->logAction('user_updated', ['user_id' => $id]);
                     $this->success('Usuário atualizado com sucesso');
@@ -341,14 +345,14 @@ class AdminController extends BaseController
         try {
             $periodo = $_GET['periodo'] ?? 'mes';
             $dateRange = $this->getDateRange($periodo);
-            
+
             $stats = [
                 'pedidos' => $this->getPedidosStats($dateRange),
                 'recursos' => $this->getRecursosStats($dateRange),
                 'usuarios' => $this->getUsuariosStats($dateRange),
                 'performance' => $this->getPerformanceStats($dateRange)
             ];
-            
+
             $this->render('admin/relatorios', [
                 'title' => 'Relatórios e Estatísticas',
                 'stats' => $stats,
@@ -366,18 +370,18 @@ class AdminController extends BaseController
     public function configuracoes()
     {
         $this->requireRole(['administrador']);
-        
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $data = $this->validateConfigData($_POST);
-                
+
                 if (!$data['valid']) {
                     $this->error('Dados inválidos: ' . implode(', ', $data['errors']));
                     return;
                 }
-                
+
                 $success = $this->updateConfiguracoes($data['data']);
-                
+
                 if ($success) {
                     $this->logAction('config_updated');
                     $this->success('Configurações atualizadas com sucesso');
@@ -386,9 +390,9 @@ class AdminController extends BaseController
                 $this->error('Erro ao salvar configurações: ' . $e->getMessage());
             }
         }
-        
+
         $configuracoes = $this->getConfiguracoes();
-        
+
         $this->render('admin/configuracoes', [
             'title' => 'Configurações do Sistema',
             'configuracoes' => $configuracoes
@@ -400,7 +404,7 @@ class AdminController extends BaseController
     {
         $pedidoModel = new Pedido();
         $recursoModel = new Recurso();
-        
+
         return [
             'total_pedidos' => $pedidoModel->count(),
             'pedidos_pendentes' => $pedidoModel->count(['status' => 'em_andamento']),
@@ -425,11 +429,11 @@ class AdminController extends BaseController
     private function getSystemAlerts()
     {
         $alerts = [];
-        
+
         // Verificar pedidos com prazo vencendo
         $pedidoModel = new Pedido();
         $vencendo = $pedidoModel->getPedidosPrazoVencendo(3);
-        
+
         if (count($vencendo) > 0) {
             $alerts[] = [
                 'type' => 'warning',
@@ -437,7 +441,7 @@ class AdminController extends BaseController
                 'link' => '/admin/pedidos?prazo_vencendo=1'
             ];
         }
-        
+
         return $alerts;
     }
 
@@ -448,15 +452,15 @@ class AdminController extends BaseController
             'status' => $data['status'] ?? '',
             'resposta' => $data['resposta'] ?? ''
         ];
-        
+
         if (empty($result['status']) || !in_array($result['status'], ['deferido', 'indeferido'])) {
             $errors[] = 'Status inválido';
         }
-        
+
         if (empty($result['resposta'])) {
             $errors[] = 'Resposta é obrigatória';
         }
-        
+
         return [
             'valid' => empty($errors),
             'errors' => $errors,
@@ -471,15 +475,15 @@ class AdminController extends BaseController
             'status' => $data['status'] ?? '',
             'decisao' => $data['decisao'] ?? ''
         ];
-        
+
         if (empty($result['status']) || !in_array($result['status'], ['deferido', 'indeferido'])) {
             $errors[] = 'Status inválido';
         }
-        
+
         if (empty($result['decisao'])) {
             $errors[] = 'Decisão é obrigatória';
         }
-        
+
         return [
             'valid' => empty($errors),
             'errors' => $errors,
@@ -496,26 +500,26 @@ class AdminController extends BaseController
             'tipo' => $data['tipo'] ?? '',
             'ativo' => isset($data['ativo']) ? 1 : 0
         ];
-        
+
         if (empty($result['nome'])) {
             $errors[] = 'Nome é obrigatório';
         }
-        
+
         if (empty($result['email']) || !filter_var($result['email'], FILTER_VALIDATE_EMAIL)) {
             $errors[] = 'Email inválido';
         }
-        
+
         if (!in_array($result['tipo'], ['administrador', 'operador'])) {
             $errors[] = 'Tipo de usuário inválido';
         }
-        
+
         // Verificar se email já existe (exceto para o próprio usuário na edição)
         $usuarioModel = new Usuario();
         $existing = $usuarioModel->findByEmail($result['email']);
         if ($existing && (!$userId || $existing['id'] != $userId)) {
             $errors[] = 'Email já está em uso';
         }
-        
+
         // Senha apenas para novos usuários
         if (!$userId) {
             if (empty($data['senha'])) {
@@ -526,7 +530,7 @@ class AdminController extends BaseController
         } elseif (!empty($data['senha'])) {
             $result['senha'] = password_hash($data['senha'], PASSWORD_DEFAULT);
         }
-        
+
         return [
             'valid' => empty($errors),
             'errors' => $errors,
@@ -543,7 +547,7 @@ class AdminController extends BaseController
     private function getPedidoTimeline($pedidoId)
     {
         try {
-            $sql = "SELECT 
+            $sql = "SELECT
                         h.acao,
                         h.observacoes,
                         h.created_at,
@@ -552,7 +556,7 @@ class AdminController extends BaseController
                     LEFT JOIN usuarios u ON h.usuario_id = u.id
                     WHERE h.pedido_id = ?
                     ORDER BY h.created_at DESC";
-            
+
             return $this->db->select($sql, [$pedidoId]);
         } catch (Exception $e) {
             return [];
@@ -564,9 +568,9 @@ class AdminController extends BaseController
         try {
             $pedidoModel = new Pedido();
             $pedido = $pedidoModel->findById($pedidoId);
-            
+
             $attachments = [];
-            
+
             // Anexos da solicitação
             if (!empty($pedido['anexos'])) {
                 $anexosSolicitacao = json_decode($pedido['anexos'], true);
@@ -576,7 +580,7 @@ class AdminController extends BaseController
                     }
                 }
             }
-            
+
             // Anexos da resposta
             if (!empty($pedido['anexos_resposta'])) {
                 $anexosResposta = json_decode($pedido['anexos_resposta'], true);
@@ -586,7 +590,7 @@ class AdminController extends BaseController
                     }
                 }
             }
-            
+
             return $attachments;
         } catch (Exception $e) {
             return [];
@@ -612,14 +616,14 @@ class AdminController extends BaseController
     private function getDateRange($periodo)
     {
         $now = new DateTime();
-        
+
         switch ($periodo) {
             case 'hoje':
                 return [
                     'inicio' => $now->format('Y-m-d 00:00:00'),
                     'fim' => $now->format('Y-m-d 23:59:59')
                 ];
-                
+
             case 'semana':
                 $inicio = clone $now;
                 $inicio->modify('monday this week');
@@ -627,19 +631,19 @@ class AdminController extends BaseController
                     'inicio' => $inicio->format('Y-m-d 00:00:00'),
                     'fim' => $now->format('Y-m-d 23:59:59')
                 ];
-                
+
             case 'mes':
                 return [
                     'inicio' => $now->format('Y-m-01 00:00:00'),
                     'fim' => $now->format('Y-m-t 23:59:59')
                 ];
-                
+
             case 'ano':
                 return [
                     'inicio' => $now->format('Y-01-01 00:00:00'),
                     'fim' => $now->format('Y-12-31 23:59:59')
                 ];
-                
+
             default:
                 return [
                     'inicio' => $now->format('Y-m-01 00:00:00'),
@@ -651,19 +655,19 @@ class AdminController extends BaseController
     private function getPedidosStats($dateRange)
     {
         try {
-            $sql = "SELECT 
+            $sql = "SELECT
                         COUNT(*) as total,
                         SUM(CASE WHEN status = 'deferido' THEN 1 ELSE 0 END) as deferidos,
                         SUM(CASE WHEN status = 'indeferido' THEN 1 ELSE 0 END) as indeferidos,
                         SUM(CASE WHEN status = 'em_andamento' THEN 1 ELSE 0 END) as em_andamento,
-                        AVG(CASE 
-                            WHEN status IN ('deferido', 'indeferido') 
-                            THEN DATEDIFF(data_resposta, data_criacao) 
-                            ELSE NULL 
+                        AVG(CASE
+                            WHEN status IN ('deferido', 'indeferido')
+                            THEN DATEDIFF(data_resposta, data_criacao)
+                            ELSE NULL
                         END) as tempo_medio_resposta
-                    FROM pedidos 
+                    FROM pedidos
                     WHERE data_criacao BETWEEN ? AND ?";
-            
+
             $result = $this->db->select($sql, [$dateRange['inicio'], $dateRange['fim']]);
             return $result[0] ?? [];
         } catch (Exception $e) {
@@ -674,14 +678,14 @@ class AdminController extends BaseController
     private function getRecursosStats($dateRange)
     {
         try {
-            $sql = "SELECT 
+            $sql = "SELECT
                         COUNT(*) as total,
                         SUM(CASE WHEN status = 'deferido' THEN 1 ELSE 0 END) as deferidos,
                         SUM(CASE WHEN status = 'indeferido' THEN 1 ELSE 0 END) as indeferidos,
                         SUM(CASE WHEN status = 'em_andamento' THEN 1 ELSE 0 END) as em_andamento
-                    FROM recursos 
+                    FROM recursos
                     WHERE data_criacao BETWEEN ? AND ?";
-            
+
             $result = $this->db->select($sql, [$dateRange['inicio'], $dateRange['fim']]);
             return $result[0] ?? [];
         } catch (Exception $e) {
@@ -692,12 +696,12 @@ class AdminController extends BaseController
     private function getUsuariosStats($dateRange)
     {
         try {
-            $sql = "SELECT 
+            $sql = "SELECT
                         COUNT(DISTINCT p.email) as cidadaos_ativos,
                         COUNT(*) as total_solicitacoes
-                    FROM pedidos p 
+                    FROM pedidos p
                     WHERE p.data_criacao BETWEEN ? AND ?";
-            
+
             $result = $this->db->select($sql, [$dateRange['inicio'], $dateRange['fim']]);
             return $result[0] ?? [];
         } catch (Exception $e) {
@@ -708,36 +712,36 @@ class AdminController extends BaseController
     private function getPerformanceStats($dateRange)
     {
         try {
-            $sql = "SELECT 
+            $sql = "SELECT
                         COUNT(*) as total_pedidos,
-                        SUM(CASE 
-                            WHEN status IN ('deferido', 'indeferido') 
-                            AND data_resposta <= prazo_resposta 
-                            THEN 1 ELSE 0 
+                        SUM(CASE
+                            WHEN status IN ('deferido', 'indeferido')
+                            AND data_resposta <= prazo_resposta
+                            THEN 1 ELSE 0
                         END) as no_prazo,
-                        SUM(CASE 
-                            WHEN status IN ('deferido', 'indeferido') 
-                            AND data_resposta > prazo_resposta 
-                            THEN 1 ELSE 0 
+                        SUM(CASE
+                            WHEN status IN ('deferido', 'indeferido')
+                            AND data_resposta > prazo_resposta
+                            THEN 1 ELSE 0
                         END) as atrasados,
-                        SUM(CASE 
-                            WHEN status = 'em_andamento' 
-                            AND NOW() > prazo_resposta 
-                            THEN 1 ELSE 0 
+                        SUM(CASE
+                            WHEN status = 'em_andamento'
+                            AND NOW() > prazo_resposta
+                            THEN 1 ELSE 0
                         END) as vencidos
-                    FROM pedidos 
+                    FROM pedidos
                     WHERE data_criacao BETWEEN ? AND ?";
-            
+
             $result = $this->db->select($sql, [$dateRange['inicio'], $dateRange['fim']]);
             $stats = $result[0] ?? [];
-            
+
             // Calcular percentuais
             if ($stats['total_pedidos'] > 0) {
                 $stats['percentual_no_prazo'] = round(($stats['no_prazo'] / $stats['total_pedidos']) * 100, 2);
             } else {
                 $stats['percentual_no_prazo'] = 0;
             }
-            
+
             return $stats;
         } catch (Exception $e) {
             return [];
@@ -749,7 +753,7 @@ class AdminController extends BaseController
         try {
             $sql = "SELECT chave, valor, descricao, tipo FROM configuracoes ORDER BY chave";
             $configs = $this->db->select($sql);
-            
+
             $result = [];
             foreach ($configs as $config) {
                 $result[$config['chave']] = [
@@ -758,7 +762,7 @@ class AdminController extends BaseController
                     'tipo' => $config['tipo']
                 ];
             }
-            
+
             return $result;
         } catch (Exception $e) {
             return [];
@@ -769,12 +773,12 @@ class AdminController extends BaseController
     {
         try {
             $this->db->beginTransaction();
-            
+
             foreach ($data as $chave => $valor) {
                 $sql = "UPDATE configuracoes SET valor = ?, updated_at = NOW() WHERE chave = ?";
                 $this->db->execute($sql, [$valor, $chave]);
             }
-            
+
             $this->db->commit();
             return true;
         } catch (Exception $e) {
@@ -787,7 +791,7 @@ class AdminController extends BaseController
     {
         $errors = [];
         $result = [];
-        
+
         // Validar configurações específicas
         $allowedConfigs = [
             'prazo_resposta_dias',
@@ -798,13 +802,13 @@ class AdminController extends BaseController
             'site_titulo',
             'site_descricao'
         ];
-        
+
         foreach ($data as $chave => $valor) {
             if (in_array($chave, $allowedConfigs)) {
                 $result[$chave] = $valor;
             }
         }
-        
+
         // Validações específicas
         if (isset($result['prazo_resposta_dias'])) {
             $prazo = (int)$result['prazo_resposta_dias'];
@@ -812,14 +816,14 @@ class AdminController extends BaseController
                 $errors[] = 'Prazo de resposta deve estar entre 1 e 90 dias';
             }
         }
-        
+
         if (isset($result['uploads_max_size'])) {
             $size = (int)$result['uploads_max_size'];
             if ($size < 1 || $size > 100) {
                 $errors[] = 'Tamanho máximo de upload deve estar entre 1 e 100 MB';
             }
         }
-        
+
         return [
             'valid' => empty($errors),
             'errors' => $errors,
