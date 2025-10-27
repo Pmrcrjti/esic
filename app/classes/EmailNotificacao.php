@@ -3,6 +3,9 @@
 /**
  * E-SIC - Sistema de Notificações por Email
  * Gerencia envio de emails para mudanças de status, prazos e respostas
+ *
+ * Utiliza mail() nativo do PHP por padrão.
+ * Para SMTP robusto, instale PHPMailer: composer require phpmailer/phpmailer
  */
 
 class EmailNotificacao
@@ -46,59 +49,12 @@ class EmailNotificacao
     }
 
     /**
-     * Enviar email usando PHPMailer ou mail() nativo
+     * Enviar email usando mail() nativo do PHP
+     * Nota: Para SMTP com autenticação, instale PHPMailer
      */
     private function enviarEmail($to, $subject, $body, $isHtml = true)
     {
-        // Verificar se PHPMailer está disponível
-        if (class_exists('PHPMailer\PHPMailer\PHPMailer')) {
-            return $this->enviarComPHPMailer($to, $subject, $body, $isHtml);
-        } else {
-            return $this->enviarComMailNativo($to, $subject, $body, $isHtml);
-        }
-    }
-
-    /**
-     * Enviar email com PHPMailer
-     */
-    private function enviarComPHPMailer($to, $subject, $body, $isHtml)
-    {
-        require_once __DIR__ . '/../../vendor/autoload.php';
-
-        $mail = new PHPMailer\PHPMailer\PHPMailer(true);
-
-        try {
-            // Configurações SMTP
-            $mail->isSMTP();
-            $mail->Host = $this->smtp_host;
-            $mail->SMTPAuth = !empty($this->smtp_user);
-            $mail->Username = $this->smtp_user;
-            $mail->Password = $this->smtp_pass;
-            $mail->SMTPSecure = PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-            $mail->Port = $this->smtp_port;
-            $mail->CharSet = 'UTF-8';
-
-            // Remetente
-            $mail->setFrom($this->from_email, $this->from_name);
-
-            // Destinatário
-            $mail->addAddress($to);
-
-            // Conteúdo
-            $mail->isHTML($isHtml);
-            $mail->Subject = $subject;
-            $mail->Body = $body;
-
-            if ($isHtml) {
-                $mail->AltBody = strip_tags($body);
-            }
-
-            $mail->send();
-            return true;
-        } catch (Exception $e) {
-            error_log("Erro ao enviar email: {$mail->ErrorInfo}");
-            return false;
-        }
+        return $this->enviarComMailNativo($to, $subject, $body, $isHtml);
     }
 
     /**
