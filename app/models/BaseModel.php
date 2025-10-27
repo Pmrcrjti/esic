@@ -27,6 +27,15 @@ abstract class BaseModel
     }
 
     /**
+     * Find record by ID
+     */
+    public function find($id)
+    {
+        $sql = "SELECT * FROM {$this->table} WHERE {$this->primaryKey} = ? LIMIT 1";
+        return $this->db->fetch($sql, [$id]);
+    }
+
+    /**
      * Find record by ID (alias)
      */
     public function findById($id)
@@ -196,20 +205,6 @@ abstract class BaseModel
     {
         $where = "{$this->primaryKey} = ?";
         return $this->db->delete($this->table, $where, [$id]);
-    }
-
-    /**
-     * Count records
-     */
-    public function count($where = '', $params = [])
-    {
-        $sql = "SELECT COUNT(*) as total FROM {$this->table}";
-        if (!empty($where)) {
-            $sql .= " WHERE {$where}";
-        }
-
-        $result = $this->db->fetch($sql, $params);
-        return (int) $result['total'];
     }
 
     /**
