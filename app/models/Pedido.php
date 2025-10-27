@@ -304,6 +304,6 @@ class Pedido extends BaseModel
     public function findByProtocol($protocolo)
     {
         $sql = "SELECT * FROM {$this->table} WHERE protocolo = ? LIMIT 1";
-        return $this->db->fetchOne($sql, [$protocolo]);
+        return $this->db->fetch($sql, [$protocolo]);
     }
 }

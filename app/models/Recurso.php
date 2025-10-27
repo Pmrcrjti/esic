@@ -69,20 +69,18 @@ class Recurso extends BaseModel
     {
         // Verificar se pedido existe
         $sql = "SELECT id FROM pedidos WHERE id = ? LIMIT 1";
-        $pedido = $this->db->fetchOne($sql, [$pedidoId]);
-
+        $pedido = $this->db->fetch($sql, [$pedidoId]);
+        
         if (!$pedido) {
             return false;
         }
 
         // Verificar se já existe recurso deste tipo para este pedido
         $sql = "SELECT id FROM {$this->table} WHERE pedido_id = ? AND tipo_recurso = ? LIMIT 1";
-        $existing = $this->db->fetchOne($sql, [$pedidoId, $tipo]);
-
+        $existing = $this->db->fetch($sql, [$pedidoId, $tipo]);
+        
         return empty($existing);
-    }
-
-    /**
+    }    /**
      * Calcular prazo de resposta para recurso (10 dias úteis por instância)
      */
     public function calculateDeadline($tipo = null)
