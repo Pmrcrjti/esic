@@ -347,6 +347,11 @@ if (isset($_GET['anonimo']) && $_GET['anonimo'] === '1') {
                                         </a>
                                         </a>
                                     </div>
+                                    <div class="text-center mb-3">
+                                        <a href="recuperar-senha.php" class="text-muted text-decoration-none">
+                                            <small><i class="bi bi-key-fill"></i> Esqueci minha senha</small>
+                                        </a>
+                                    </div>
                                     <div class="text-center">
                                         <small class="text-muted">
                                             <i class="bi bi-lock"></i> É necessário fazer login para acessar o sistema
@@ -390,7 +395,17 @@ if (isset($_GET['anonimo']) && $_GET['anonimo'] === '1') {
                             </div>
                         </div>
 
-
+                        <!-- Acesso Anônimo -->
+                        <div class="border-top pt-4 mt-4">
+                            <div class="text-center">
+                                <p class="text-muted mb-2">
+                                    <small>Ou acesse sem cadastro:</small>
+                                </p>
+                                <a href="login.php?anonimo=1" class="btn btn-outline-secondary btn-sm">
+                                    <i class="bi bi-incognito"></i> Acesso Anônimo
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
