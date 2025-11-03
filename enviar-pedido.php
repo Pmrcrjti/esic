@@ -3,6 +3,21 @@ session_start();
 
 // Verificar autenticação
 if (!isset($_SESSION['user_authenticated']) || $_SESSION['user_authenticated'] !== true) {
+    $_SESSION['error_message'] = "Você deve estar autenticado para enviar uma solicitação.";
+    header("Location: login.php");
+    exit;
+}
+
+// Verificar se não é acesso anônimo (identificação obrigatória)
+if (isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'anonimo') {
+    $_SESSION['error_message'] = "Acesso anônimo não é permitido. Faça login como cidadão ou acesse o sistema interno.";
+    header("Location: login.php");
+    exit;
+}
+
+// Verificar se tem identificação obrigatória (nome e email)
+if (empty($_SESSION['user_name']) || empty($_SESSION['user_email'])) {
+    $_SESSION['error_message'] = "Dados de identificação incompletos. Por favor, faça login novamente.";
     header("Location: login.php");
     exit;
 }

@@ -7,6 +7,13 @@ if (!isset($_SESSION['user_authenticated']) || $_SESSION['user_authenticated'] !
     exit;
 }
 
+// Verificar se não é acesso anônimo (identificação obrigatória)
+if (isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'anonimo') {
+    $_SESSION['error_message'] = "Acesso anônimo não é permitido. Faça login como cidadão ou acesse o sistema interno.";
+    header("Location: login.php");
+    exit;
+}
+
 // Se é usuário interno, redirecionar para dashboard admin
 if (isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'interno') {
     header("Location: admin-pedidos.php");

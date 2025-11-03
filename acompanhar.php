@@ -1,4 +1,20 @@
 <?php
+session_start();
+
+// Verificar autenticação
+if (!isset($_SESSION['user_authenticated']) || $_SESSION['user_authenticated'] !== true) {
+    $_SESSION['error_message'] = "Você deve estar autenticado para acompanhar solicitações.";
+    header("Location: login.php");
+    exit;
+}
+
+// Verificar se não é acesso anônimo (identificação obrigatória)
+if (isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'anonimo') {
+    $_SESSION['error_message'] = "Acesso anônimo não é permitido. Faça login como cidadão ou acesse o sistema interno.";
+    header("Location: login.php");
+    exit;
+}
+
 $tipo_usuario = isset($_GET['tipo']) ? $_GET['tipo'] : '';
 if (empty($tipo_usuario) || $tipo_usuario === 'anonimo') {
     header('Location: login.php');
@@ -7,6 +23,7 @@ if (empty($tipo_usuario) || $tipo_usuario === 'anonimo') {
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,6 +32,7 @@ if (empty($tipo_usuario) || $tipo_usuario === 'anonimo') {
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
+
 <body class="bg-light">
     <nav class="navbar navbar-expand-lg navbar-dark hero-gradient">
         <div class="container">
@@ -37,7 +55,7 @@ if (empty($tipo_usuario) || $tipo_usuario === 'anonimo') {
                     </div>
                     <div class="card-body">
                         <p class="text-muted">Consulte o status da sua solicitação informando o número do protocolo e seus dados:</p>
-                        
+
                         <form>
                             <div class="row">
                                 <div class="col-md-6 mb-3">
@@ -77,7 +95,7 @@ if (empty($tipo_usuario) || $tipo_usuario === 'anonimo') {
                                 </div>
                                 <span class="badge bg-warning text-dark">Em Análise</span>
                             </div>
-                            
+
                             <p><strong>Assunto:</strong> Informações sobre contratos de limpeza</p>
                             <p class="mb-3"><strong>Descrição:</strong> Solicito informações sobre os contratos vigentes de limpeza predial do órgão...</p>
 
@@ -151,4 +169,5 @@ if (empty($tipo_usuario) || $tipo_usuario === 'anonimo') {
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>
+
 </html>

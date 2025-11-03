@@ -12,6 +12,13 @@ require_once 'app/helpers/FlashMessage.php'; // Adicionado para consistência
 // Verificar autenticação
 AuthMiddleware::requireAuth();
 
+// Verificar se não é acesso anônimo (identificação obrigatória)
+if (isset($_SESSION['user_type']) && $_SESSION['user_type'] === 'anonimo') {
+    $_SESSION['error_message'] = "Acesso anônimo não é permitido. Faça login como cidadão ou acesse o sistema interno.";
+    header("Location: login.php");
+    exit;
+}
+
 // Obter dados do usuário da sessão
 $tipo_usuario = $_SESSION['user_role'] ?? 'operador';
 

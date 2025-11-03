@@ -131,13 +131,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
 }
 
-// Acesso Anônimo
+// Acesso Anônimo - DESABILITADO (identificação obrigatória)
 if (isset($_GET['anonimo']) && $_GET['anonimo'] === '1') {
-    $_SESSION['user_type'] = 'anonimo';
-    $_SESSION['user_name'] = 'Visitante';
-    $_SESSION['user_authenticated'] = true;
-    $_SESSION['expires_at'] = time() + (2 * 60 * 60); // 2 horas
-    header('Location: index.php');
+    $_SESSION['error_message'] = "Acesso anônimo não é permitido. Por favor, faça login como cidadão ou acesse o sistema interno.";
+    header('Location: login.php');
     exit;
 }
 ?>
@@ -344,9 +341,15 @@ if (isset($_GET['anonimo']) && $_GET['anonimo'] === '1') {
                                     <button type="submit" class="btn btn-primary w-100 mb-3">
                                         <i class="bi bi-box-arrow-in-right"></i> Acessar como Cidadão
                                     </button>
+                                    <div class="d-grid mb-2">
+                                        <a href="auth/registro.php" class="btn btn-outline-success">
+                                            <i class="bi bi-person-plus me-1"></i> Cadastrar Cidadão
+                                        </a>
+                                        </a>
+                                    </div>
                                     <div class="text-center">
                                         <small class="text-muted">
-                                            <i class="bi bi-shield-check"></i> Acesso seguro e anônimo disponível
+                                            <i class="bi bi-lock"></i> É necessário fazer login para acessar o sistema
                                         </small>
                                     </div>
                                 </form>
@@ -387,17 +390,7 @@ if (isset($_GET['anonimo']) && $_GET['anonimo'] === '1') {
                             </div>
                         </div>
 
-                        <!-- Acesso Anônimo -->
-                        <div class="border-top pt-4 mt-4">
-                            <div class="text-center">
-                                <p class="text-muted mb-2">
-                                    <small>Ou acesse sem cadastro:</small>
-                                </p>
-                                <a href="login.php?anonimo=1" class="btn btn-outline-secondary btn-sm">
-                                    <i class="bi bi-incognito"></i> Acesso Anônimo
-                                </a>
-                            </div>
-                        </div>
+
                     </div>
                 </div>
             </div>
