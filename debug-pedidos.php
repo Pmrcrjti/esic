@@ -69,15 +69,15 @@ echo "</form>";
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['test_action'])) {
     $pedido_id = $_POST['pedido_id'];
     $novo_status = $_POST['novo_status'];
-    
+
     $stmt = $pdo->prepare("UPDATE pedidos SET status = ? WHERE id = ?");
     $result = $stmt->execute([$novo_status, $pedido_id]);
-    
+
     echo "<div style='background: lightgreen; padding: 10px; margin: 10px 0;'>";
     echo "Status atualizado! Resultado: " . ($result ? 'SUCESSO' : 'FALHA');
     echo "<br>Linhas afetadas: " . $stmt->rowCount();
     echo "</div>";
-    
+
     // Verificar o que foi salvo
     $stmt = $pdo->prepare("SELECT status FROM pedidos WHERE id = ?");
     $stmt->execute([$pedido_id]);

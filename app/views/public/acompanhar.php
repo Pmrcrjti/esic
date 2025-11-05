@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,17 +11,20 @@
         .search-section {
             background: white;
             border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
             padding: 30px;
         }
+
         .status-badge {
             font-size: 0.875rem;
             padding: 0.5rem 1rem;
         }
+
         .timeline {
             position: relative;
             padding-left: 30px;
         }
+
         .timeline::before {
             content: '';
             position: absolute;
@@ -30,10 +34,12 @@
             width: 2px;
             background: #dee2e6;
         }
+
         .timeline-item {
             position: relative;
             margin-bottom: 20px;
         }
+
         .timeline-item::before {
             content: '';
             position: absolute;
@@ -46,12 +52,14 @@
             border: 3px solid #fff;
             box-shadow: 0 0 0 2px #dee2e6;
         }
+
         .timeline-item.active::before {
             background: #198754;
             box-shadow: 0 0 0 2px #198754;
         }
     </style>
 </head>
+
 <body class="bg-light">
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
@@ -121,16 +129,18 @@
         <div class="search-section mb-5">
             <form method="POST" action="/acompanhar">
                 <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token'] ?? ''; ?>">
-                
+
                 <div class="row align-items-end">
                     <div class="col-md-8 mb-3">
                         <label for="protocolo" class="form-label">Número do Protocolo</label>
-                        <input type="text" class="form-control form-control-lg" id="protocolo" name="protocolo" 
-                               placeholder="Ex: 2025001234567" 
-                               value="<?php echo htmlspecialchars($_POST['protocolo'] ?? ''); ?>"
-                               required>
+                        <input type="text" class="form-control form-control-lg" id="protocolo" name="protocolo"
+                            placeholder="Ex: P2025000001"
+                            pattern="P[0-9]{10}"
+                            maxlength="11"
+                            value="<?php echo htmlspecialchars($_POST['protocolo'] ?? ''); ?>"
+                            required>
                         <div class="form-text">
-                            O protocolo foi enviado por e-mail quando você fez o pedido
+                            O protocolo foi enviado por e-mail quando você fez o pedido. Formato: P seguido de 10 números (Ex: P2025000001)
                         </div>
                     </div>
                     <div class="col-md-4 mb-3">
@@ -145,154 +155,154 @@
 
         <!-- Results -->
         <?php if (isset($pedido) && $pedido): ?>
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">
-                    <i class="fas fa-file-alt me-2"></i>
-                    Pedido #<?php echo $pedido['protocolo']; ?>
-                </h5>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-8">
-                        <h6>Assunto</h6>
-                        <p class="mb-3"><?php echo htmlspecialchars($pedido['assunto']); ?></p>
-                        
-                        <h6>Descrição</h6>
-                        <p class="mb-3"><?php echo nl2br(htmlspecialchars($pedido['descricao'])); ?></p>
-                        
-                        <div class="row">
-                            <div class="col-sm-6">
-                                <h6>Data do Pedido</h6>
-                                <p><?php echo date('d/m/Y H:i', strtotime($pedido['created_at'])); ?></p>
-                            </div>
-                            <div class="col-sm-6">
-                                <h6>Prazo de Resposta</h6>
-                                <p><?php echo date('d/m/Y', strtotime($pedido['prazo_resposta'])); ?></p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <h6>Status Atual</h6>
-                        <?php
-                        $statusClass = 'secondary';
-                        $statusIcon = 'clock';
-                        switch($pedido['status']) {
-                            case 'pendente':
-                                $statusClass = 'warning';
-                                $statusIcon = 'clock';
-                                break;
-                            case 'em_analise':
-                                $statusClass = 'info';
-                                $statusIcon = 'search';
-                                break;
-                            case 'respondido':
-                                $statusClass = 'success';
-                                $statusIcon = 'check-circle';
-                                break;
-                            case 'negado':
-                                $statusClass = 'danger';
-                                $statusIcon = 'times-circle';
-                                break;
-                        }
-                        ?>
-                        <span class="badge bg-<?php echo $statusClass; ?> status-badge">
-                            <i class="fas fa-<?php echo $statusIcon; ?> me-1"></i>
-                            <?php 
-                            $statusTexts = [
-                                'pendente' => 'Pendente',
-                                'em_analise' => 'Em Análise',
-                                'respondido' => 'Respondido',
-                                'negado' => 'Negado'
-                            ];
-                            echo $statusTexts[$pedido['status']] ?? 'Desconhecido';
-                            ?>
-                        </span>
-                        
-                        <?php if ($pedido['status'] === 'respondido' && !empty($pedido['resposta'])): ?>
-                            <div class="mt-3">
-                                <h6>Resposta</h6>
-                                <div class="alert alert-success">
-                                    <?php echo nl2br(htmlspecialchars($pedido['resposta'])); ?>
-                                </div>
-                                <?php if (!empty($pedido['resposta_arquivo'])): ?>
-                                    <a href="/download/<?php echo $pedido['resposta_arquivo']; ?>" 
-                                       class="btn btn-outline-primary btn-sm">
-                                        <i class="fas fa-download me-1"></i>
-                                        Baixar Arquivo
-                                    </a>
-                                <?php endif; ?>
-                            </div>
-                        <?php endif; ?>
-                        
-                        <?php if ($pedido['status'] === 'negado' && !empty($pedido['justificativa_negacao'])): ?>
-                            <div class="mt-3">
-                                <h6>Justificativa</h6>
-                                <div class="alert alert-danger">
-                                    <?php echo nl2br(htmlspecialchars($pedido['justificativa_negacao'])); ?>
-                                </div>
-                                <small class="text-muted">
-                                    Você pode entrar com recurso caso discorde da decisão.
-                                </small>
-                            </div>
-                        <?php endif; ?>
-                    </div>
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt me-2"></i>
+                        Pedido #<?php echo $pedido['protocolo']; ?>
+                    </h5>
                 </div>
-            </div>
-        </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h6>Assunto</h6>
+                            <p class="mb-3"><?php echo htmlspecialchars($pedido['assunto']); ?></p>
 
-        <!-- Timeline -->
-        <?php if (isset($historico) && !empty($historico)): ?>
-        <div class="card mt-4">
-            <div class="card-header">
-                <h6 class="mb-0">
-                    <i class="fas fa-history me-2"></i>
-                    Histórico do Pedido
-                </h6>
-            </div>
-            <div class="card-body">
-                <div class="timeline">
-                    <?php foreach ($historico as $item): ?>
-                    <div class="timeline-item <?php echo $item['ativo'] ? 'active' : ''; ?>">
-                        <div class="d-flex justify-content-between">
-                            <strong><?php echo htmlspecialchars($item['evento']); ?></strong>
-                            <small class="text-muted"><?php echo date('d/m/Y H:i', strtotime($item['created_at'])); ?></small>
+                            <h6>Descrição</h6>
+                            <p class="mb-3"><?php echo nl2br(htmlspecialchars($pedido['descricao'])); ?></p>
+
+                            <div class="row">
+                                <div class="col-sm-6">
+                                    <h6>Data do Pedido</h6>
+                                    <p><?php echo date('d/m/Y H:i', strtotime($pedido['created_at'])); ?></p>
+                                </div>
+                                <div class="col-sm-6">
+                                    <h6>Prazo de Resposta</h6>
+                                    <p><?php echo date('d/m/Y', strtotime($pedido['prazo_resposta'])); ?></p>
+                                </div>
+                            </div>
                         </div>
-                        <?php if (!empty($item['observacoes'])): ?>
-                        <p class="mb-0 mt-1"><?php echo htmlspecialchars($item['observacoes']); ?></p>
-                        <?php endif; ?>
+                        <div class="col-md-4">
+                            <h6>Status Atual</h6>
+                            <?php
+                            $statusClass = 'secondary';
+                            $statusIcon = 'clock';
+                            switch ($pedido['status']) {
+                                case 'pendente':
+                                    $statusClass = 'warning';
+                                    $statusIcon = 'clock';
+                                    break;
+                                case 'em_analise':
+                                    $statusClass = 'info';
+                                    $statusIcon = 'search';
+                                    break;
+                                case 'respondido':
+                                    $statusClass = 'success';
+                                    $statusIcon = 'check-circle';
+                                    break;
+                                case 'negado':
+                                    $statusClass = 'danger';
+                                    $statusIcon = 'times-circle';
+                                    break;
+                            }
+                            ?>
+                            <span class="badge bg-<?php echo $statusClass; ?> status-badge">
+                                <i class="fas fa-<?php echo $statusIcon; ?> me-1"></i>
+                                <?php
+                                $statusTexts = [
+                                    'pendente' => 'Pendente',
+                                    'em_analise' => 'Em Análise',
+                                    'respondido' => 'Respondido',
+                                    'negado' => 'Negado'
+                                ];
+                                echo $statusTexts[$pedido['status']] ?? 'Desconhecido';
+                                ?>
+                            </span>
+
+                            <?php if ($pedido['status'] === 'respondido' && !empty($pedido['resposta'])): ?>
+                                <div class="mt-3">
+                                    <h6>Resposta</h6>
+                                    <div class="alert alert-success">
+                                        <?php echo nl2br(htmlspecialchars($pedido['resposta'])); ?>
+                                    </div>
+                                    <?php if (!empty($pedido['resposta_arquivo'])): ?>
+                                        <a href="/download/<?php echo $pedido['resposta_arquivo']; ?>"
+                                            class="btn btn-outline-primary btn-sm">
+                                            <i class="fas fa-download me-1"></i>
+                                            Baixar Arquivo
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if ($pedido['status'] === 'negado' && !empty($pedido['justificativa_negacao'])): ?>
+                                <div class="mt-3">
+                                    <h6>Justificativa</h6>
+                                    <div class="alert alert-danger">
+                                        <?php echo nl2br(htmlspecialchars($pedido['justificativa_negacao'])); ?>
+                                    </div>
+                                    <small class="text-muted">
+                                        Você pode entrar com recurso caso discorde da decisão.
+                                    </small>
+                                </div>
+                            <?php endif; ?>
+                        </div>
                     </div>
-                    <?php endforeach; ?>
                 </div>
             </div>
-        </div>
-        <?php endif; ?>
+
+            <!-- Timeline -->
+            <?php if (isset($historico) && !empty($historico)): ?>
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-history me-2"></i>
+                            Histórico do Pedido
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <?php foreach ($historico as $item): ?>
+                                <div class="timeline-item <?php echo $item['ativo'] ? 'active' : ''; ?>">
+                                    <div class="d-flex justify-content-between">
+                                        <strong><?php echo htmlspecialchars($item['evento']); ?></strong>
+                                        <small class="text-muted"><?php echo date('d/m/Y H:i', strtotime($item['created_at'])); ?></small>
+                                    </div>
+                                    <?php if (!empty($item['observacoes'])): ?>
+                                        <p class="mb-0 mt-1"><?php echo htmlspecialchars($item['observacoes']); ?></p>
+                                    <?php endif; ?>
+                                </div>
+                            <?php endforeach; ?>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
         <?php endif; ?>
 
         <!-- Actions -->
         <?php if (isset($pedido) && $pedido): ?>
-        <div class="card mt-4">
-            <div class="card-body text-center">
-                <h6>Ações Disponíveis</h6>
-                <div class="btn-group" role="group">
-                    <a href="/pedido/<?php echo $pedido['protocolo']; ?>" class="btn btn-outline-primary">
-                        <i class="fas fa-eye me-1"></i>
-                        Ver Detalhes
-                    </a>
-                    <?php if (in_array($pedido['status'], ['negado', 'parcial'])): ?>
-                    <a href="/recurso/<?php echo $pedido['protocolo']; ?>" class="btn btn-outline-warning">
-                        <i class="fas fa-gavel me-1"></i>
-                        Entrar com Recurso
-                    </a>
-                    <?php endif; ?>
-                    <a href="mailto:esic@orgao.gov.br?subject=Pedido <?php echo $pedido['protocolo']; ?>" 
-                       class="btn btn-outline-info">
-                        <i class="fas fa-envelope me-1"></i>
-                        Entrar em Contato
-                    </a>
+            <div class="card mt-4">
+                <div class="card-body text-center">
+                    <h6>Ações Disponíveis</h6>
+                    <div class="btn-group" role="group">
+                        <a href="/pedido/<?php echo $pedido['protocolo']; ?>" class="btn btn-outline-primary">
+                            <i class="fas fa-eye me-1"></i>
+                            Ver Detalhes
+                        </a>
+                        <?php if (in_array($pedido['status'], ['negado', 'parcial'])): ?>
+                            <a href="/recurso/<?php echo $pedido['protocolo']; ?>" class="btn btn-outline-warning">
+                                <i class="fas fa-gavel me-1"></i>
+                                Entrar com Recurso
+                            </a>
+                        <?php endif; ?>
+                        <a href="mailto:esic@orgao.gov.br?subject=Pedido <?php echo $pedido['protocolo']; ?>"
+                            class="btn btn-outline-info">
+                            <i class="fas fa-envelope me-1"></i>
+                            Entrar em Contato
+                        </a>
+                    </div>
                 </div>
             </div>
-        </div>
         <?php endif; ?>
     </div>
     </div>
@@ -329,4 +339,5 @@
         });
     </script>
 </body>
+
 </html>

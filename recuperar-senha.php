@@ -1,6 +1,9 @@
 <?php
 session_start();
 
+// Suprimir warnings de email em ambiente de desenvolvimento
+error_reporting(E_ALL & ~E_WARNING);
+
 // Se já autenticado, redirecionar
 if (isset($_SESSION['user_authenticated']) && $_SESSION['user_authenticated'] === true) {
     header('Location: index.php');
@@ -236,11 +239,31 @@ if (!empty($reset_token) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
     <!-- Header -->
     <div style="background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(255, 255, 255, 0.2);">
         <div class="container">
-            <nav class="navbar navbar-dark">
+            <nav class="navbar navbar-expand-lg navbar-dark">
                 <span class="navbar-brand fw-bold">
                     <img src="assets/images/logo-rioclaro.svg" alt="Logo Rio Claro" height="32" class="me-2" onerror="this.style.display='none'">
                     E-SIC Rio Claro
                 </span>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarRecuperacao">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarRecuperacao">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item dropdown">
+                            <a class="nav-link dropdown-toggle text-white" href="#" id="helpDropdownRecuperacao" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-question-circle"></i> Ajuda
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="helpDropdownRecuperacao">
+                                <li><a class="dropdown-item" href="guia-acesso.html" target="_blank">
+                                        <i class="bi bi-book"></i> Cidadão (Guia de Uso)
+                                    </a></li>
+                                <li><a class="dropdown-item" href="sobre.php">
+                                        <i class="bi bi-info-circle"></i> Sobre
+                                    </a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
             </nav>
         </div>
     </div>
@@ -425,6 +448,22 @@ if (!empty($reset_token) && $_SERVER['REQUEST_METHOD'] !== 'POST') {
             }
         });
     </script>
+
+    <!-- Rodapé -->
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <p class="mb-2">
+                        &copy; <?= date('Y') ?> Prefeitura Municipal de Rio Claro - RJ. Todos os direitos reservados.
+                    </p>
+                    <p class="mb-0 text-muted">
+                        <small>Desenvolvido por Subsecretaria de Tecnologia da Informação</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
 </body>
 
 </html>

@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'app/middleware/AuthMiddleware.php';
+require_once 'app/config/Database.php';
 
 // Verificar autenticação
 AuthMiddleware::requireAuth();
@@ -21,14 +22,28 @@ $protocolo_busca = $_GET['protocolo'] ?? $_POST['protocolo'] ?? '';
 
 if (!empty($protocolo_busca)) {
     try {
-        $url = 'http://localhost/esic/api/pedidos.php?action=buscar&protocolo=' . urlencode($protocolo_busca);
-        $response = file_get_contents($url);
-        $result = json_decode($response, true);
+        // Buscar diretamente no banco ao invés de usar API HTTP
+        $db = Database::getInstance();
+        $pdo = $db->getConnection();
 
-        if ($result && $result['success']) {
-            $pedido = $result['data'];
-        } else {
-            $error_message = $result['message'] ?? 'Pedido não encontrado';
+        $stmt = $pdo->prepare("
+            SELECT p.*,
+                   p.nome_solicitante as requerente_nome,
+                   o.nome as orgao_nome,
+                   o.sigla as orgao_sigla,
+                   DATE_FORMAT(p.created_at, '%d/%m/%Y') as data_cadastro_formatada,
+                   DATE_FORMAT(p.prazo_atendimento, '%d/%m/%Y') as data_limite_formatada,
+                   p.prazo_atendimento as data_limite,
+                   DATEDIFF(p.prazo_atendimento, CURDATE()) as dias_restantes
+            FROM pedidos p
+            LEFT JOIN orgaos o ON p.orgao_id = o.id
+            WHERE p.protocolo = :protocolo
+        ");
+        $stmt->execute([':protocolo' => $protocolo_busca]);
+        $pedido = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if (!$pedido) {
+            $error_message = 'Pedido não encontrado. Verifique o protocolo digitado.';
         }
     } catch (Exception $e) {
         $error_message = 'Erro ao buscar pedido: ' . $e->getMessage();
@@ -143,6 +158,19 @@ if (!empty($protocolo_busca)) {
                             <i class="bi bi-search"></i> Acompanhar
                         </a>
                     </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="helpDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-question-circle"></i> Ajuda
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="helpDropdown">
+                            <li><a class="dropdown-item" href="guia-acesso.html" target="_blank">
+                                    <i class="bi bi-book"></i> Cidadão (Guia de Uso)
+                                </a></li>
+                            <li><a class="dropdown-item" href="sobre.php">
+                                    <i class="bi bi-info-circle"></i> Sobre
+                                </a></li>
+                        </ul>
+                    </li>
                 </ul>
                 <ul class="navbar-nav">
                     <li class="nav-item">
@@ -191,7 +219,8 @@ if (!empty($protocolo_busca)) {
                                 <div class="form-floating">
                                     <input type="text" class="form-control" id="protocolo" name="protocolo"
                                         placeholder="Ex: P2025000001" value="<?= htmlspecialchars($protocolo_busca) ?>"
-                                        pattern="[PR][0-9]{10}" maxlength="11" required>
+                                        pattern="P[0-9]{10}" maxlength="11" required
+                                        title="Formato: P + Ano (4 dígitos) + Número (6 dígitos). Exemplo: P2025000001">
                                     <label for="protocolo" class="text-muted">Número do Protocolo</label>
                                 </div>
                                 <div class="form-text text-white-50 mt-2">
@@ -269,10 +298,10 @@ if (!empty($protocolo_busca)) {
                             <div class="row mb-4">
                                 <div class="col-12">
                                     <h6 class="text-primary">Assunto:</h6>
-                                    <p class="mb-3"><?= htmlspecialchars($pedido['assunto']) ?></p>
+                                    <p class="mb-3"><?= htmlspecialchars($pedido['assunto'] ?? '') ?></p>
 
                                     <h6 class="text-primary">Descrição:</h6>
-                                    <p class="text-muted"><?= nl2br(htmlspecialchars($pedido['descricao'])) ?></p>
+                                    <p class="text-muted"><?= nl2br(htmlspecialchars($pedido['descricao_pedido'] ?? '')) ?></p>
                                 </div>
                             </div>
 
@@ -408,6 +437,22 @@ if (!empty($protocolo_busca)) {
             }
         });
     </script>
+
+    <!-- Rodapé -->
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <p class="mb-2">
+                        &copy; <?= date('Y') ?> Prefeitura Municipal de Rio Claro - RJ. Todos os direitos reservados.
+                    </p>
+                    <p class="mb-0 text-muted">
+                        <small>Desenvolvido por Subsecretaria de Tecnologia da Informação</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
 </body>
 
 </html>

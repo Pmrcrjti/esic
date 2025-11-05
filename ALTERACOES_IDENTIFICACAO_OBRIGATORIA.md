@@ -1,9 +1,11 @@
 # Alterações - Identificação Obrigatória no Sistema
 
 ## Resumo da Mudança
+
 O sistema foi modificado para **desabilitar o acesso anônimo** e requerer que toda solicitação de informação seja obrigatoriamente vinculada à identificação do solicitante (Cidadão autenticado ou Interno).
 
 ## Objetivo
+
 - Garantir rastreabilidade de todas as solicitações
 - Cumprir requisitos de segurança e conformidade
 - Melhorar a gestão de pedidos com identificação completa
@@ -11,6 +13,7 @@ O sistema foi modificado para **desabilitar o acesso anônimo** e requerer que t
 ## Arquivos Modificados
 
 ### 1. **login.php**
+
 - ❌ Removido: Botão "Acesso Anônimo" da interface
 - ❌ Removido: Lógica que permitia acesso anônimo (`?anonimo=1`)
 - ✅ Adicionado: Redirecionamento com mensagem de erro ao tentar acesso anônimo
@@ -19,6 +22,7 @@ O sistema foi modificado para **desabilitar o acesso anônimo** e requerer que t
 **Impacto**: Usuários são obrigados a fazer login como Cidadão ou Interno para acessar qualquer funcionalidade.
 
 ### 2. **index.php** (Portal do Cidadão)
+
 - ✅ Adicionado: Verificação de bloqueio para `user_type === 'anonimo'`
 - 📝 Mensagem: "Acesso anônimo não é permitido. Faça login como cidadão ou acesse o sistema interno."
 - Redirecionamento: Para `login.php`
@@ -26,6 +30,7 @@ O sistema foi modificado para **desabilitar o acesso anônimo** e requerer que t
 **Impacto**: Mesmo se houver sessão anônima (backdoor), será redirecionada para login.
 
 ### 3. **enviar-pedido.php** (Envio de Pedidos)
+
 - ✅ Adicionado: Bloqueio específico para acesso anônimo
 - ✅ Adicionado: Validação de dados obrigatórios (nome e email)
 - 📝 Verificações:
@@ -36,6 +41,7 @@ O sistema foi modificado para **desabilitar o acesso anônimo** e requerer que t
 **Impacto**: Pedidos só podem ser enviados por usuários autenticados e identificados.
 
 ### 4. **acompanhar.php** (Acompanhamento de Pedidos)
+
 - ✅ Adicionado: `session_start()` e verificações de autenticação
 - ✅ Adicionado: Bloqueio para acesso anônimo
 - 📝 Verificação obrigatória de `user_type !== 'anonimo'`
@@ -43,24 +49,28 @@ O sistema foi modificado para **desabilitar o acesso anônimo** e requerer que t
 **Impacto**: Acompanhamento de pedidos requer login com identificação.
 
 ### 5. **meus-pedidos.php** (Listagem de Pedidos)
+
 - ✅ Adicionado: Bloqueio específico para acesso anônimo
 - 📝 Verificação logo após validação de autenticação
 
 **Impacto**: Usuários anônimos não podem visualizar seus pedidos.
 
 ### 6. **detalhes-pedido.php** (Detalhes de Pedido)
+
 - ✅ Adicionado: Bloqueio para acesso anônimo
 - 📝 Verifica antes de qualquer operação
 
 **Impacto**: Detalhes de pedidos não são acessíveis a usuários anônimos.
 
 ### 7. **dashboard.php** (Dashboard Interno)
+
 - ✅ Adicionado: Bloqueio para acesso anônimo após autenticação
 - 📝 Proteção adicional para área administrativa
 
 **Impacto**: Área interna protegida contra acesso anônimo.
 
 ### 8. **recurso.php** (Interpor Recursos)
+
 - ✅ Adicionado: Múltiplas verificações de autenticação
 - ✅ Adicionado: Bloqueio específico para `user_type === 'anonimo'`
 - 📝 Três camadas de verificação:
@@ -99,14 +109,14 @@ O sistema foi modificado para **desabilitar o acesso anônimo** e requerer que t
 
 ## Funcionalidades Bloqueadas para Anônimos
 
-| Funcionalidade | Antes | Agora |
-|---|---|---|
-| Login | ✅ Anônimo | ❌ Obrigatório |
-| Enviar Pedido | ❌ Não permitido | ❌ Não permitido |
-| Ver Meus Pedidos | ✅ Por email | ❌ Obrigatório login |
-| Acompanhar Pedido | ✅ Por protocolo | ❌ Obrigatório login |
-| Detalhes do Pedido | ✅ Anônimo | ❌ Obrigatório login |
-| Interpor Recurso | ❌ Não permitido | ❌ Não permitido |
+| Funcionalidade     | Antes            | Agora                |
+| ------------------ | ---------------- | -------------------- |
+| Login              | ✅ Anônimo       | ❌ Obrigatório       |
+| Enviar Pedido      | ❌ Não permitido | ❌ Não permitido     |
+| Ver Meus Pedidos   | ✅ Por email     | ❌ Obrigatório login |
+| Acompanhar Pedido  | ✅ Por protocolo | ❌ Obrigatório login |
+| Detalhes do Pedido | ✅ Anônimo       | ❌ Obrigatório login |
+| Interpor Recurso   | ❌ Não permitido | ❌ Não permitido     |
 
 ## Mensagens de Erro Padronizadas
 
@@ -119,12 +129,14 @@ Quando um usuário anônimo tenta acessar área protegida:
 ## Testes Recomendados
 
 ### 1. Teste de Acesso Anônimo
+
 ```
 1. Tentar acessar: http://localhost/esic/login.php?anonimo=1
    ✓ Deve redirecionar para login.php com mensagem de erro
 ```
 
 ### 2. Teste de Bloqueio em Cada Página
+
 ```
 Para cada página abaixo, tentar acessar com sessão anônima:
 - /index.php → Deve redirecionar
@@ -136,6 +148,7 @@ Para cada página abaixo, tentar acessar com sessão anônima:
 ```
 
 ### 3. Teste de Fluxo Normal
+
 ```
 1. Acessar login.php
 2. Fazer login como Cidadão (CPF/CNPJ/Nome/Email)
@@ -146,6 +159,7 @@ Para cada página abaixo, tentar acessar com sessão anônima:
 ```
 
 ### 4. Teste de Bloqueio em Envio de Pedido
+
 ```
 Tentar POST em /enviar-pedido.php com:
 - Sem autenticação → Redireciona para login
@@ -162,6 +176,7 @@ As mudanças são puramente lógicas e de fluxo de autenticação.
 ## Rollback (Se Necessário)
 
 Para restaurar acesso anônimo, restaurar o código original em:
+
 1. `login.php` - Seção "// Acesso Anônimo"
 2. Remover bloqueios de acesso anônimo de todos os arquivos
 

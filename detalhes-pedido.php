@@ -201,6 +201,19 @@ if (!empty($pedido['prazo_atendimento'])) {
                             <i class="bi bi-arrow-left"></i> Voltar
                         </a>
                     </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="helpDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-question-circle"></i> Ajuda
+                        </a>
+                        <ul class="dropdown-menu" aria-labelledby="helpDropdown">
+                            <li><a class="dropdown-item" href="guia-acesso.html" target="_blank">
+                                    <i class="bi bi-book"></i> Cidadão (Guia de Uso)
+                                </a></li>
+                            <li><a class="dropdown-item" href="sobre.php">
+                                    <i class="bi bi-info-circle"></i> Sobre
+                                </a></li>
+                        </ul>
+                    </li>
                     <li class="nav-item">
                         <a class="nav-link" href="logout.php">
                             <i class="bi bi-box-arrow-right"></i> Sair
@@ -494,6 +507,22 @@ if (!empty($pedido['prazo_atendimento'])) {
             </div>
         </div>
     </div>
+
+    <!-- Rodapé -->
+    <footer class="bg-dark text-white mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-12 text-center">
+                    <p class="mb-2">
+                        &copy; <?= date('Y') ?> Prefeitura Municipal de Rio Claro - RJ. Todos os direitos reservados.
+                    </p>
+                    <p class="mb-0 text-muted">
+                        <small>Desenvolvido por Subsecretaria de Tecnologia da Informação</small>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
 </body>

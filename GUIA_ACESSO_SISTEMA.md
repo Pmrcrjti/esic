@@ -182,7 +182,7 @@ Contém: Data/hora, IP e dados do acesso
 
 ```
 De: noreply@rioclaro.rj.gov.br
-Assunto: Pedido Registrado - Protocolo: ESIC-XXXX-XXXXXX
+Assunto: Pedido Registrado - Protocolo: P2025000001
 
 Contém: Protocolo, data e prazo de resposta (20 dias)
 ```
@@ -191,7 +191,7 @@ Contém: Protocolo, data e prazo de resposta (20 dias)
 
 ```
 De: noreply@rioclaro.rj.gov.br
-Assunto: Resposta ao Seu Pedido - Protocolo: ESIC-XXXX-XXXXXX
+Assunto: Resposta ao Seu Pedido - Protocolo: P2025000001
 
 Contém: Informações solicitadas ou motivo da negação
 ```

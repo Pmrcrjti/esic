@@ -220,7 +220,7 @@ class AuthController extends BaseController
             $expires = date('Y-m-d H:i:s', strtotime('+1 hour'));
 
             // Salvar token no banco
-            $this->db->execute(
+            $this->db->query(
                 "UPDATE usuarios SET reset_token = ?, reset_token_expires = ? WHERE id = ?",
                 [$token, $expires, $user['id']]
             );
@@ -525,10 +525,9 @@ class AuthController extends BaseController
 
     private function validateResetToken($token)
     {
-        $user = $this->db->fetch(
-            "SELECT * FROM usuarios WHERE reset_token = ? AND reset_token_expires > NOW()",
-            [$token]
-        );
+        $sql = "SELECT * FROM usuarios WHERE reset_token = ? AND reset_token_expires > NOW()";
+        $params = [$token];
+        $user = $this->db->fetch($sql, $params);
 
         return $user ?: false;
     }

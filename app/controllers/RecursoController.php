@@ -192,7 +192,7 @@ class RecursoController extends BaseController
         $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
 
         // Verificar quantos recursos foram feitos nas últimas 24 horas por este IP
-        $recursosRecentes = $this->db->fetch(
+        $recursosRecentes = $this->db->selectOne(
             "SELECT COUNT(*) as count
              FROM recursos r
              INNER JOIN pedidos p ON r.pedido_id = p.id

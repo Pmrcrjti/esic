@@ -46,11 +46,11 @@ try {
         exit;
     }
 
-    // Gerar protocolo único (formato: ESIC-AAAA-NNNNNN)
+    // Gerar protocolo único (formato: P + ANO (4 dígitos) + SEQUENCIAL (6 dígitos) = P2025000001)
     $ano = date('Y');
     $stmt = $pdo->query("SELECT COUNT(*) FROM pedidos WHERE YEAR(created_at) = $ano");
     $contador = $stmt->fetchColumn() + 1;
-    $protocolo = sprintf('ESIC-%s-%06d', $ano, $contador);
+    $protocolo = sprintf('P%s%06d', $ano, $contador);
 
     // Preparar dados do usuário
     $nome = $_SESSION['user_name'] ?? 'Anônimo';

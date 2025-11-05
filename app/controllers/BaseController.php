@@ -28,7 +28,7 @@ abstract class BaseController
 
     public function __construct()
     {
-        $this->db = \Database::getInstance();
+        $this->db = Database::getInstance();
         $this->auth = \Auth::getInstance();
         $this->initializeData();
     }

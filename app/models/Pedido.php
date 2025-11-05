@@ -270,10 +270,14 @@ class Pedido extends BaseModel
      */
     public function generateProtocol()
     {
-        $year = date('Y');
-        $randomPart = strtoupper(substr(md5(uniqid()), 0, 6));
-        $sequencePart = str_pad(mt_rand(1, 9999), 4, '0', STR_PAD_LEFT);
-        return "{$year}-{$randomPart}-{$sequencePart}";
+    $year = date('Y');
+    // Buscar o maior número sequencial do ano atual
+    $sql = "SELECT MAX(CAST(SUBSTRING(protocolo, 6) AS UNSIGNED)) as max_seq FROM {$this->table} WHERE protocolo LIKE ?";
+    $like = "P{$year}%";
+    $result = $this->db->fetch($sql, [$like]);
+    $nextSeq = isset($result['max_seq']) && $result['max_seq'] ? $result['max_seq'] + 1 : 1;
+    $sequencePart = str_pad($nextSeq, 6, '0', STR_PAD_LEFT);
+    return "P{$year}{$sequencePart}";
     }
 
     /**
