@@ -1,6 +1,9 @@
 <?php
 session_start();
 
+// Definir charset para UTF-8
+header('Content-Type: text/html; charset=utf-8');
+
 // Evitar cache do navegador
 header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
 header("Cache-Control: post-check=0, pre-check=0", false);
@@ -23,7 +26,7 @@ try {
             COUNT(*) as total,
             SUM(CASE WHEN status IS NULL OR status = '' OR status = 'aguardando' OR status = 'pendente' THEN 1 ELSE 0 END) as aguardando,
             SUM(CASE WHEN status = 'em_analise' OR status = 'em_andamento' THEN 1 ELSE 0 END) as em_analise,
-            SUM(CASE WHEN status = 'respondido' OR status = 'atendido' THEN 1 ELSE 0 END) as respondido,
+            SUM(CASE WHEN status = 'respondido' OR status = 'atendido' OR status = 'negado' THEN 1 ELSE 0 END) as respondido,
             SUM(CASE WHEN status = 'negado' THEN 1 ELSE 0 END) as negado,
             SUM(CASE WHEN prazo_atendimento IS NOT NULL AND DATE(prazo_atendimento) < CURDATE() AND status NOT IN ('respondido', 'atendido', 'negado') THEN 1 ELSE 0 END) as vencidos
         FROM pedidos
@@ -439,6 +442,18 @@ try {
                             <label for="motivoNegativa" class="form-label">Motivo da Negativa</label>
                             <textarea class="form-control" id="motivoNegativa" name="motivo_negativa" rows="3"></textarea>
                         </div>
+
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="enviarEmail" name="enviar_email" value="true">
+                                <label class="form-check-label" for="enviarEmail">
+                                    <i class="bi bi-envelope"></i> Enviar resposta por email ao solicitante
+                                </label>
+                            </div>
+                            <small class="text-muted d-block mt-2">
+                                Se marcado, um email com a resposta será enviado para o endereço cadastrado.
+                            </small>
+                        </div>
                     </form>
                 </div>
                 <div class="modal-footer">
@@ -545,8 +560,152 @@ try {
 
         // Aplicar filtros
         function aplicarFiltros() {
-            // Implementar filtros via AJAX
-            ESICApp.showToast('Funcionalidade em desenvolvimento', 'info');
+            const protocolo = document.getElementById('searchProtocolo').value;
+            const status = document.getElementById('filterStatus').value;
+            const prazo = document.getElementById('filterPrazo').value;
+
+            // Enviar requisição AJAX
+            fetch('api/pedidos-filtro.php', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: new URLSearchParams({
+                        protocolo: protocolo,
+                        status: status,
+                        prazo: prazo
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Limpar tabela
+                        const tbody = document.getElementById('tabelaPedidos');
+                        tbody.innerHTML = '';
+
+                        if (data.pedidos.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="8" class="text-center text-muted py-4">Nenhum pedido encontrado</td></tr>';
+                            return;
+                        }
+
+                        // Popula tabela com resultados
+                        data.pedidos.forEach(pedido => {
+                            const row = criarLinhaTabela(pedido);
+                            tbody.appendChild(row);
+                        });
+
+                        ESICApp.showToast('Filtros aplicados com sucesso (' + data.total + ' resultado(s))', 'success');
+                    } else {
+                        ESICApp.showToast('Erro ao aplicar filtros: ' + data.message, 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error('Erro:', error);
+                    ESICApp.showToast('Erro ao aplicar filtros', 'error');
+                });
+        }
+
+        // Função auxiliar para criar linha da tabela
+        function criarLinhaTabela(pedido) {
+            const row = document.createElement('tr');
+
+            // Normalizar status
+            let status = pedido.status || 'aguardando';
+            const statusColors = {
+                'aguardando': 'warning',
+                'pendente': 'warning',
+                'em_analise': 'info',
+                'em_andamento': 'info',
+                'respondido': 'success',
+                'atendido': 'success',
+                'negado': 'danger',
+                'parcialmente_atendido': 'primary',
+                'cancelado': 'secondary'
+            };
+            const statusLabels = {
+                'aguardando': 'Aguardando',
+                'pendente': 'Pendente',
+                'em_analise': 'Em Análise',
+                'em_andamento': 'Em Andamento',
+                'respondido': 'Respondido',
+                'atendido': 'Atendido',
+                'negado': 'Negado',
+                'parcialmente_atendido': 'Parcialmente Atendido',
+                'cancelado': 'Cancelado'
+            };
+
+            const color = statusColors[status] || 'secondary';
+            const label = statusLabels[status] || status.replace(/_/g, ' ');
+
+            // Calcular dias restantes
+            let prazoCel = '-';
+            if (pedido.dias_restantes !== null && pedido.dias_restantes !== undefined) {
+                if (pedido.dias_restantes < 0) {
+                    prazoCel = '<span class="badge bg-danger badge-vencido"><i class="bi bi-exclamation-triangle"></i> Vencido</span>';
+                } else if (pedido.dias_restantes <= 5) {
+                    prazoCel = '<span class="badge bg-warning">' + pedido.dias_restantes + ' dias</span>';
+                } else {
+                    prazoCel = '<span class="text-muted">' + pedido.dias_restantes + ' dias</span>';
+                }
+            }
+
+            // Formatar data
+            const dataObj = new Date(pedido.created_at);
+            const dataFormatada = dataObj.toLocaleDateString('pt-BR');
+
+            row.innerHTML = `
+                <td><strong>${escapeHtml(pedido.protocolo)}</strong></td>
+                <td>${escapeHtml(pedido.nome_solicitante || 'Não informado')}</td>
+                <td>
+                    <div class="text-truncate" style="max-width: 300px;" title="${escapeHtml(pedido.assunto || '')}">
+                        ${escapeHtml(pedido.assunto || 'Sem assunto')}
+                    </div>
+                </td>
+                <td>${escapeHtml((pedido.orgao_sigla || pedido.orgao_nome || 'N/A').toString())}</td>
+                <td><span class="badge bg-${color}">${escapeHtml(label)}</span></td>
+                <td>${prazoCel}</td>
+                <td><small class="text-muted">${dataFormatada}</small></td>
+                <td class="table-actions text-center">
+                    <a href="detalhes-pedido.php?protocolo=${encodeURIComponent(pedido.protocolo)}" class="btn btn-sm btn-primary" title="Visualizar">
+                        <i class="bi bi-eye"></i>
+                    </a>
+                    <button class="btn btn-sm btn-success" onclick="responderPedido(${pedido.id})" title="Responder">
+                        <i class="bi bi-reply"></i>
+                    </button>
+                    <button class="btn btn-sm btn-secondary dropdown-toggle" data-bs-toggle="dropdown">
+                        <i class="bi bi-three-dots"></i>
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="javascript:void(0)" onclick="alterarStatus(${pedido.id}, 'em_analise'); return false;">
+                            <i class="bi bi-clock"></i> Em Análise
+                        </a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0)" onclick="alterarStatus(${pedido.id}, 'respondido'); return false;">
+                            <i class="bi bi-check"></i> Marcar como Respondido
+                        </a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0)" onclick="alterarStatus(${pedido.id}, 'negado'); return false;">
+                            <i class="bi bi-x"></i> Negar
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="cancelarPedido(${pedido.id}); return false;">
+                            <i class="bi bi-trash"></i> Cancelar
+                        </a></li>
+                    </ul>
+                </td>
+            `;
+
+            return row;
+        }
+
+        // Função auxiliar para escapar HTML
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
         }
     </script>
 </body>

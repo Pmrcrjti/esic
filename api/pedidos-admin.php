@@ -179,6 +179,7 @@ function responderPedido($pdo)
     $tipo_resposta = $_POST['tipo_resposta'] ?? null;
     $resposta = $_POST['resposta'] ?? null;
     $motivo_negativa = $_POST['motivo_negativa'] ?? null;
+    $enviar_email = $_POST['enviar_email'] ?? false;
 
     // Validações
     if (!$pedido_id || !$tipo_resposta || !$resposta) {
@@ -261,13 +262,43 @@ function responderPedido($pdo)
 
         $pdo->commit();
 
+        // Enviar email se solicitado
+        $email_enviado = false;
+        $mensagem_email = '';
+
+        if ($enviar_email && !empty($pedido['email_solicitante'])) {
+            require_once __DIR__ . '/../services/EmailService.php';
+            $emailService = new EmailService();
+
+            $tipo_msg = match ($tipo_resposta) {
+                'deferido' => 'deferido',
+                'parcial' => 'parcial',
+                'indeferido' => 'indeferido',
+                default => 'respondido'
+            };
+
+            $resultado_email = $emailService->enviarRespostaPedido(
+                $pedido['email_solicitante'],
+                $pedido['nome_solicitante'],
+                $pedido['protocolo'],
+                $pedido['assunto'],
+                $resposta,
+                $tipo_msg
+            );
+
+            $email_enviado = $resultado_email['enviado'] ?? false;
+            $mensagem_email = $resultado_email['message'] ?? '';
+        }
+
         echo json_encode([
             'success' => true,
             'message' => 'Resposta registrada com sucesso',
             'data' => [
                 'pedido_id' => $pedido_id,
                 'protocolo' => $pedido['protocolo'],
-                'novo_status' => $novo_status
+                'novo_status' => $novo_status,
+                'email_enviado' => $email_enviado,
+                'mensagem_email' => $mensagem_email
             ]
         ]);
     } catch (Exception $e) {

@@ -1,6 +1,9 @@
 <?php
 session_start();
 
+// Definir charset para UTF-8
+header('Content-Type: text/html; charset=utf-8');
+
 // Incluir dependências
 require_once 'app/config/Database.php';
 require_once 'app/middleware/AuthMiddleware.php';
@@ -16,10 +19,10 @@ try {
     $stmt = $pdo->query("
         SELECT
             COUNT(*) as total_pedidos,
-            SUM(CASE WHEN status = 'atendido' THEN 1 ELSE 0 END) as respondidos,
-            SUM(CASE WHEN status = 'pendente' THEN 1 ELSE 0 END) as aguardando,
-            SUM(CASE WHEN status = 'em_andamento' THEN 1 ELSE 0 END) as em_analise,
-            AVG(DATEDIFF(data_resposta, created_at)) as tempo_medio_resposta
+            SUM(CASE WHEN status IN ('respondido', 'atendido', 'negado') THEN 1 ELSE 0 END) as respondidos,
+            SUM(CASE WHEN status IS NULL OR status = '' OR status = 'aguardando' OR status = 'pendente' THEN 1 ELSE 0 END) as aguardando,
+            SUM(CASE WHEN status = 'em_analise' OR status = 'em_andamento' THEN 1 ELSE 0 END) as em_analise,
+            ROUND(AVG(CASE WHEN data_resposta IS NOT NULL THEN DATEDIFF(data_resposta, created_at) ELSE NULL END)) as tempo_medio_resposta
         FROM pedidos
         WHERE YEAR(created_at) = YEAR(CURDATE())
     ");

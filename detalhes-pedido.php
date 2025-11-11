@@ -1,6 +1,9 @@
 <?php
 session_start();
 
+// Definir charset para UTF-8
+header('Content-Type: text/html; charset=utf-8');
+
 // Se não está autenticado, redirecionar para login
 if (!isset($_SESSION['user_authenticated']) || $_SESSION['user_authenticated'] !== true) {
     header("Location: login.php");
