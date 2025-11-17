@@ -1,9 +1,11 @@
 <?php
 
 /**
- * Teste de Diagnóstico E-SIC
- * Arquivo: teste.php
- * Coloque em: /home/rioclaro.rj.gov.br/public_html/esic/teste.php
+ * Teste de Configuração E-SIC
+ *
+ * Este arquivo testa:
+ * - Conexão com banco de dados
+ * - Coloque em: /var/www/html/esic/teste.php
  * Acesse: https://rioclaro.rj.gov.br/esic/teste.php
  */
 
@@ -206,7 +208,8 @@ if (empty($problems)) {
 echo "<hr>";
 echo "<h2>10. Próximos Passos</h2>";
 echo "<ol>";
-echo "<li>Verifique os logs de erro: <code>tail -f /home/rioclaro.rj.gov.br/public_html/esic/logs/error.log</code></li>";
+echo "<li>Verifique se o arquivo Database.php existe e está legível</li>";
+echo "<li>Verifique os logs de erro: <code>tail -f /var/www/html/esic/logs/error.log</code></li>";
 echo "<li>Verifique logs do OpenLiteSpeed: <code>tail -f /usr/local/lsws/logs/error.log</code></li>";
 echo "<li>Se .env não existe, copie de .env.example: <code>cp .env.example .env</code></li>";
 echo "<li>Configure as credenciais do banco no .env</li>";

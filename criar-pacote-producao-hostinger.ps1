@@ -1,4 +1,4 @@
-     # CRIAR PACOTE DE PRODUCAO - E-SIC HOSTINGER
+# CRIAR PACOTE DE PRODUCAO - E-SIC HOSTINGER
 # ==========================================
 
 $ErrorActionPreference = "Stop"
@@ -82,10 +82,10 @@ Data: $(Get-Date -Format "dd/MM/yyyy HH:mm:ss")
 INSTALACAO:
 
 1. Upload via SCP:
-   scp -r * root@srv1018505.hstgr.cloud:/home/rioclaro.rj.gov.br/public_html/esic/
+   scp -r * root@srv1018505.hstgr.cloud:/var/www/html/esic/
 
 2. Configurar permissoes:
-   cd /home/rioclaro.rj.gov.br/public_html/esic
+   cd /var/www/html/esic
    sudo chown -R nobody:nobody .
    sudo find . -type d -exec chmod 755 {} \;
    sudo find . -type f -exec chmod 644 {} \;

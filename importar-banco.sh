@@ -2,12 +2,12 @@
 # Script para importar banco de dados E-SIC
 # Execute no servidor via SSH
 
-echo "=========================================="
+echo "========================================="
 echo "  IMPORTAÇÃO BANCO DE DADOS E-SIC"
-echo "=========================================="
+echo "========================================="
 echo ""
 
-ESIC_DIR="/home/rioclaro.rj.gov.br/public_html/esic"
+ESIC_DIR="/var/www/html/esic"
 DB_USER="esic_user"
 DB_PASS="SenhaForte123!@#"  # Altere se necessário
 DB_NAME="esic_db"

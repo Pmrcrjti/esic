@@ -13,7 +13,7 @@ RED='\033[0;31m'
 NC='\033[0m'
 
 WORDPRESS_ROOT="/home/rioclaro.rj.gov.br/public_html"
-ESIC_DIR="$WORDPRESS_ROOT/esic"
+ESIC_ROOT="/var/www/html/esic"
 
 echo "► Verificando estrutura de pastas..."
 echo ""

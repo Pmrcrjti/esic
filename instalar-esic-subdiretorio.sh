@@ -135,9 +135,13 @@ APP_TIMEZONE=America/Sao_Paulo
 
 # BANCO DE DADOS
 DB_HOST=localhost
-DB_NAME=esic_db
-DB_USER=esic_user
-DB_PASS=ALTERAR_SENHA_AQUI
+DB_NAME="esic_db"
+DB_USER="esic_user"
+DB_PASS="SenhaForte123!@#"
+
+WORDPRESS_ROOT="/home/rioclaro.rj.gov.br/public_html"
+ESIC_DIR="/var/www/html/esic"
+BACKUP_DIR="/var/www/backups"
 DB_PORT=3306
 DB_CHARSET=utf8mb4
 
