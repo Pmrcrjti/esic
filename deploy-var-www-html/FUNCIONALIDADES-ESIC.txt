@@ -1,0 +1,241 @@
+﻿FUNCIONALIDADES DO E-SIC
+Sistema Eletrônico de Informações ao Cidadão
+Prefeitura Municipal de Rio Claro - SP
+========================================
+
+PARA CIDADÃOS
+========================================
+
+1. NOVA SOLICITAÇÃO (novo-pedido.php)
+   • Formulário completo para pedidos de informação
+   • Upload de anexos (PDF, DOC, XLS, imagens)
+   • Validação em tempo real
+   • Geração automática de protocolo
+   • Notificação por email com confirmação
+
+2. ACOMPANHAMENTO (acompanhar.php)
+   • Consulta de status via protocolo
+   • Histórico completo de tramitações
+   • Download de respostas e anexos
+   • Notificações de atualização
+
+3. SISTEMA DE RECURSOS (recurso.php)
+   • 3 instâncias recursais (conforme LAI)
+   • Formulário de contestação
+   • Acompanhamento do recurso
+
+4. PORTAL DA TRANSPARÊNCIA (transparencia.php)
+   • Acesso direto a informações públicas
+   • Estatísticas de solicitações
+   • Dados sobre prazos de resposta
+
+========================================
+PARA ADMINISTRADORES
+========================================
+
+5. DASHBOARD ADMINISTRATIVO (admin-pedidos.php)
+   • Painel com métricas em tempo real
+   • Lista completa de pedidos com filtros
+   • Status: Novo, Em Análise, Respondido, Prorrogado
+   • Controle de prazos (20 + 10 dias)
+   • Indicadores visuais de urgência
+
+6. GESTÃO DE PEDIDOS
+   • Responder Solicitações - Editor de texto rico
+   • Prorrogar Prazo - Justificativa obrigatória
+   • Tramitar - Encaminhar para outros órgãos
+   • Arquivar - Finalizar pedido
+   • Anexar Documentos - Upload de respostas
+
+7. GESTÃO DE RECURSOS (admin-recursos.php)
+   • Análise de recursos (1ª, 2ª, 3ª instância)
+   • Resposta a contestações
+   • Histórico completo
+
+8. SISTEMA DE EMAILS (SMTP)
+   Seis tipos de notificações:
+   • Nova solicitação recebida
+   • Resposta disponível
+   • Prazo próximo do vencimento (5 dias)
+   • Prazo vencido
+   • Prorrogação de prazo
+   • Recurso registrado
+   
+   Recursos:
+   • Templates HTML profissionais
+   • Configuração SMTP customizável
+
+9. CONFIGURAÇÕES (admin-configuracoes.php)
+   • Painel SMTP - Host, porta, usuário, senha
+   • Teste de Email - Verificar configuração
+   • Cron Jobs - Agendar notificações automáticas
+   • Gerenciar Órgãos - Estrutura organizacional
+   • Usuários - Controle de acesso e permissões
+
+10. SISTEMA DE ANEXOS
+    • Upload seguro de documentos
+    • Download controlado
+    • Proteção contra acesso direto
+    • Limite de tamanho: 10MB
+    • Formatos: PDF, DOC, DOCX, XLS, XLSX, JPG, PNG
+
+11. LOGS DE AUDITORIA
+    • Rastreamento completo de ações
+    • Registro de acessos
+    • Histórico de modificações
+    • IP e timestamp
+
+12. RELATÓRIOS E ESTATÍSTICAS
+    • Métricas de desempenho
+    • Tempo médio de resposta
+    • Taxa de cumprimento de prazos
+    • Pedidos por período
+    • Órgãos mais solicitados
+
+========================================
+APIs REST
+========================================
+
+13. API DE PEDIDOS (/api/pedidos.php)
+    • POST /criar - Nova solicitação
+    • GET /listar - Todos os pedidos
+    • GET /buscar?protocolo=xxx - Consulta específica
+
+14. API ADMIN (/api/pedidos-admin.php)
+    • POST /responder - Enviar resposta
+    • POST /prorrogar - Estender prazo
+    • POST /tramitar - Encaminhar pedido
+    • POST /arquivar - Finalizar
+
+15. API DE RECURSOS (/api/recursos.php)
+    • POST /criar - Registrar recurso
+    • POST /responder - Responder recurso
+
+16. API DE ANEXOS (/api/anexos.php)
+    • POST /upload - Enviar arquivo
+    • GET /download?id=xxx - Baixar arquivo
+
+17. API DE TRAMITAÇÕES (/api/tramitacoes.php)
+    • GET /historico?pedido_id=xxx - Histórico completo
+
+========================================
+AUTOMAÇÕES
+========================================
+
+18. CRON JOBS (/cron/notificacoes.php)
+    • Envio automático de alertas de prazo
+    • Verificação diária (5 dias antes do vencimento)
+    • Notificação de prazos vencidos
+    • Relatórios periódicos
+
+========================================
+SEGURANÇA
+========================================
+
+19. PROTEÇÕES IMPLEMENTADAS
+    • Validação de inputs
+    • Sanitização de dados
+    • Proteção contra SQL Injection
+    • Proteção contra XSS
+    • CSRF Token
+    • Headers de segurança
+    • SSL/HTTPS obrigatório (produção)
+    • Autenticação segura
+    • Controle de sessões
+
+========================================
+CONFORMIDADE LAI (Lei 12.527/2011)
+========================================
+
+20. REQUISITOS ATENDIDOS
+    ✓ Prazo de 20 dias + 10 prorrogáveis
+    ✓ Transparência ativa e passiva
+    ✓ Sistema de recursos (3 instâncias)
+    ✓ Acompanhamento por protocolo
+    ✓ Gratuidade no acesso
+    ✓ Notificações automáticas
+    ✓ Logs de auditoria
+    ✓ Proteção de dados (LGPD)
+
+========================================
+RESUMO TÉCNICO
+========================================
+
+• 8 Tabelas no Banco de Dados
+• 17 Páginas PHP
+• 7 APIs REST
+• 6 Tipos de Email
+• 3 Níveis de Recurso
+• 20+10 Dias de Prazo
+• Bootstrap 5.3.2
+• PHP 8.2+
+• MySQL 8.0+
+
+Status: 100% Funcional - Pronto para Produção!
+
+========================================
+PÁGINAS PRINCIPAIS
+========================================
+
+ÁREA PÚBLICA:
+• index.php - Página inicial
+• novo-pedido.php - Formulário de solicitação
+• acompanhar.php - Consulta de protocolo
+• transparencia.php - Portal da transparência
+• recurso.php - Sistema de recursos
+
+ÁREA ADMINISTRATIVA:
+• login.php - Autenticação
+• dashboard.php - Painel principal
+• admin-pedidos.php - Gestão de pedidos
+• admin-recursos.php - Gestão de recursos
+• admin-configuracoes.php - Configurações do sistema
+
+========================================
+ESTRUTURA DO BANCO DE DADOS
+========================================
+
+TABELAS:
+1. pedidos - Solicitações dos cidadãos
+2. recursos - Sistema de contestação
+3. tramitacoes - Histórico de movimentações
+4. anexos - Arquivos enviados/recebidos
+5. usuarios - Administradores do sistema
+6. orgaos_setores - Estrutura organizacional
+7. configuracoes - Configurações SMTP e gerais
+8. logs - Auditoria de ações
+
+========================================
+TECNOLOGIAS UTILIZADAS
+========================================
+
+FRONTEND:
+• Bootstrap 5.3.2
+• Bootstrap Icons
+• JavaScript ES6+
+• CSS3
+
+BACKEND:
+• PHP 8.2+
+• MySQL 8.0+
+• Apache 2.4+
+• MVC Pattern
+
+FERRAMENTAS:
+• Git (Controle de versão)
+• Composer (Gerenciador de dependências)
+• XAMPP (Ambiente de desenvolvimento)
+
+========================================
+CONTATO E SUPORTE
+========================================
+
+Prefeitura Municipal de Rio Claro - SP
+Website: https://www.rioclaro.rj.gov.br
+E-SIC: https://rioclaro.rj.gov.br/esic
+Email: esic@rioclaro.rj.gov.br
+Telefone: (24) 3353-6000
+
+Desenvolvido por: Dalmo Vieira
+Versão: 3.0.0 (Produção)
+Data: Janeiro 2025

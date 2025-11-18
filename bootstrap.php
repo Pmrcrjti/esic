@@ -4,19 +4,19 @@
 spl_autoload_register(function ($class) {
     // Convert namespace to file path
     $prefix = 'App\\';
-    
+
     // Check if class uses our namespace
     if (strncmp($prefix, $class, strlen($prefix)) !== 0) {
         return;
     }
-    
+
     // Remove prefix and convert to file path
     $relative_class = substr($class, strlen($prefix));
     $file = str_replace('\\', DIRECTORY_SEPARATOR, $relative_class) . '.php';
-    
+
     // Build full file path
     $file_path = __DIR__ . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . $file;
-    
+
     if (file_exists($file_path)) {
         require_once $file_path;
     }
@@ -24,6 +24,9 @@ spl_autoload_register(function ($class) {
 
 // Load configuration constants
 require_once __DIR__ . '/config/constants.php';
+
+// Load helper functions
+require_once __DIR__ . '/config/helpers.php';
 
 // Load environment variables if .env file exists
 if (file_exists(__DIR__ . '/.env')) {

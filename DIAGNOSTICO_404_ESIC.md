@@ -1,4 +1,4 @@
-# 🔍 Diagnóstico - Erro 404 E-SIC
+  # 🔍 Diagnóstico - Erro 404 E-SIC
 
 ## Problema Atual
 

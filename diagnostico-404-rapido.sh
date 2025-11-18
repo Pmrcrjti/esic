@@ -94,7 +94,7 @@ VHOST_CONF="/usr/local/lsws/conf/vhosts/rioclaro/vhconf.conf"
 
 if [ -f "$VHOST_CONF" ]; then
     echo -e "${GREEN}✓ Arquivo de configuração encontrado${NC}"
-    
+
     # Verificar se existe context para /esic
     if grep -q "context /esic" "$VHOST_CONF"; then
         echo -e "${GREEN}✓ Context /esic configurado${NC}"
@@ -116,7 +116,7 @@ echo -e "${BLUE}► 5. Testando acesso HTTP...${NC}"
 if command -v curl &> /dev/null; then
     HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://rioclaro.rj.gov.br/esic/index.php)
     echo "Código HTTP: $HTTP_CODE"
-    
+
     if [ "$HTTP_CODE" = "200" ]; then
         echo -e "${GREEN}✓ index.php acessível${NC}"
     else

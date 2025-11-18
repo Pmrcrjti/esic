@@ -17,6 +17,17 @@ define('APP_ENV', $_ENV['APP_ENV'] ?? 'production');
 define('APP_DEBUG', $_ENV['APP_DEBUG'] ?? false);
 define('APP_URL', $_ENV['APP_URL'] ?? 'http://localhost');
 
+// Auto-detect base path for development and production
+$protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$scriptName = $_SERVER['SCRIPT_NAME'] ?? '';
+$basePath = str_replace('\\', '/', dirname($scriptName));
+if ($basePath === '/') {
+    $basePath = '';
+}
+define('BASE_URL', $protocol . '://' . $host . $basePath);
+define('BASE_PATH', $basePath);
+
 // Organization settings - Prefeitura de Rio Claro
 define('ORG_NAME', 'Prefeitura Municipal de Rio Claro');
 define('ORG_NAME_SHORT', 'PMRC');
@@ -57,7 +68,7 @@ define('MAIL_FROM_NAME', $_ENV['MAIL_FROM_NAME'] ?? 'E-SIC Rio Claro');
 
 // LAI specific settings
 define('DEFAULT_RESPONSE_DEADLINE', 20); // days
-define('DEFAULT_EXTENSION_DEADLINE', 10); // days  
+define('DEFAULT_EXTENSION_DEADLINE', 10); // days
 define('DEFAULT_RESOURCE_DEADLINE', 10); // days
 define('DEFAULT_RESOURCE_ANALYSIS_DEADLINE', 5); // days
 define('MAX_RESOURCE_INSTANCES', 3);
@@ -72,7 +83,7 @@ define('CACHE_TTL', 3600); // 1 hour
 
 // Logging levels
 define('LOG_LEVEL_ERROR', 'error');
-define('LOG_LEVEL_WARNING', 'warning');  
+define('LOG_LEVEL_WARNING', 'warning');
 define('LOG_LEVEL_INFO', 'info');
 define('LOG_LEVEL_DEBUG', 'debug');
 
