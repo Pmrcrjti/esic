@@ -88,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <header class="py-3 bg-primary text-white mb-4">
         <div class="container d-flex justify-content-between align-items-center">
             <span class="fw-bold fs-4">E-SIC Rio Claro</span>
-            <a href="/login.php" class="btn btn-outline-light btn-sm">Voltar para Login</a>
+            <a href="../login.php" class="btn btn-outline-light btn-sm">Voltar para Login</a>
         </div>
     </header>
     <main>
@@ -100,7 +100,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Remove botões Google e Gov.br
         $conteudo = preg_replace('/<div class="row g-2 mb-4">.*?<\/div>\s*/s', '', $conteudo);
         // Corrige link "Faça login" - procura pelo padrão real após renderização
-        $conteudo = str_replace('href="/auth/login"', 'href="/login.php"', $conteudo);
+        $conteudo = str_replace('href="/auth/login"', 'href="../login.php"', $conteudo);
         // Torna CPF/CNPJ obrigatório e valida
         $conteudo = preg_replace('/<input type="text" class="form-control" id="cpf" name="cpf"/', '<input type="text" class="form-control" id="cpf" name="cpf" required', $conteudo);
         $conteudo = preg_replace('/<input type="text" class="form-control" id="cnpj" name="cnpj"/', '<input type="text" class="form-control" id="cnpj" name="cnpj" required', $conteudo);

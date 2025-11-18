@@ -252,15 +252,158 @@
                 font-size: 0.9rem;
             }
         }
+
+        /* Additional custom styles */
+        .header-logo-container {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+
+        .header-title {
+            margin: 0;
+        }
+
+        .card-header-green {
+            background: linear-gradient(135deg, #28a745, #20c997);
+        }
+
+        .card-header-orange {
+            background: linear-gradient(135deg, #ffc107, #ff9800);
+        }
+
+        .card-header-red {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+        }
+
+        .card-header-blue {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+        }
+
+        .card-header-purple {
+            background: linear-gradient(135deg, #6f42c1, #5a32a3);
+        }
+
+        .card-header-teal {
+            background: linear-gradient(135deg, #20c997, #17a2b8);
+        }
+
+        .table-spacing {
+            margin-top: 10px;
+        }
+
+        .list-spacing {
+            margin-top: 10px;
+            margin-left: 20px;
+        }
+
+        .alert-spacing {
+            margin-top: 20px;
+        }
+
+        .text-spacing {
+            margin-top: 10px;
+            margin-bottom: 0;
+        }
+
+        .email-example-box {
+            margin-top: 10px;
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: monospace;
+        }
+
+        .primary-text {
+            color: var(--primary-color);
+        }
+
+        .success-text {
+            color: #28a745;
+        }
+
+        .quick-start-card {
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            border: 2px solid var(--primary-color);
+        }
+
+        .quick-start-intro {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .quick-start-text {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .flow-steps-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .flow-step {
+            flex: 1;
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .flow-step-circle {
+            background: var(--primary-color);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 10px;
+        }
+
+        .flow-step-circle-success {
+            background: #28a745;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin: 0 auto 10px;
+        }
+
+        .button-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .security-header-do {
+            background: #28a745;
+        }
+
+        .security-header-dont {
+            background: #dc3545;
+        }
+
+        .footer-spacing {
+            font-size: 0.9rem;
+            margin-top: 20px;
+        }
     </style>
 </head>
 <body>
     <!-- Header -->
     <div class="header">
         <div class="container">
-            <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 15px;">
+            <div class="header-logo-container">
                 <img src="./assets/images/logo-pmrcrj.svg" alt="Logo Prefeitura Rio Claro" height="60" onerror="this.style.display='none'">
-                <h1 style="margin: 0;"><i class="bi bi-book-half"></i> Guia de Acesso ao E-SIC Rio Claro</h1>
+                <h1 class="header-title"><i class="bi bi-book-half"></i> Guia de Acesso ao E-SIC Rio Claro</h1>
             </div>
             <p>Instruções passo a passo para acessar o sistema de solicitação de informação</p>
         </div>
@@ -302,7 +445,7 @@
         <div class="row">
             <div class="col-lg-6 mb-4">
                 <div class="card">
-                    <div class="card-header" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                    <div class="card-header card-header-green">
                         <h5><i class="bi bi-person-check"></i> Opção 1: Login como Cidadão</h5>
                     </div>
                     <div class="card-body">
@@ -319,7 +462,7 @@
                             <span class="step-number">2</span>
                             <div class="step-content">
                                 <strong>Preencha os campos:</strong>
-                                <table class="table-custom" style="margin-top: 10px;">
+                                <table class="table-custom table-spacing">
                                     <tr>
                                         <td><strong>Tipo de Pessoa</strong></td>
                                         <td>Pessoa Física ou Pessoa Jurídica</td>
@@ -357,7 +500,7 @@
             <!-- Seção 3: Registrar novo cidadão -->
             <div class="col-lg-6 mb-4">
                 <div class="card">
-                    <div class="card-header" style="background: linear-gradient(135deg, #ffc107, #ff9800);">
+                    <div class="card-header card-header-orange">
                         <h5><i class="bi bi-person-plus"></i> Não tem cadastro?</h5>
                     </div>
                     <div class="card-body">
@@ -371,7 +514,7 @@
                             <span class="step-number">1</span>
                             <div class="step-content">
                                 <strong>Preencha o formulário:</strong>
-                                <ul style="margin-top: 10px; margin-left: 20px;">
+                                <ul class="list-spacing">
                                     <li>Tipo de Pessoa</li>
                                     <li>CPF ou CNPJ</li>
                                     <li>Nome Completo</li>
@@ -407,7 +550,7 @@
 
         <!-- Seção 4: Login Interno -->
         <div class="card">
-            <div class="card-header" style="background: linear-gradient(135deg, #dc3545, #c82333);">
+            <div class="card-header card-header-red">
                 <h5><i class="bi bi-building"></i> Opção 2: Login como Funcionário (Interno)</h5>
             </div>
             <div class="card-body">
@@ -426,7 +569,7 @@
                             <span class="step-number">2</span>
                             <div class="step-content">
                                 <strong>Preencha os campos:</strong>
-                                <table class="table-custom" style="margin-top: 10px;">
+                                <table class="table-custom table-spacing">
                                     <tr>
                                         <td><strong>Usuário (E-mail)</strong></td>
                                         <td>Seu e-mail corporativo</td>
@@ -450,7 +593,7 @@
                     <div class="col-lg-6">
                         <div class="alert alert-danger">
                             <i class="bi bi-exclamation-triangle"></i> <strong>Exemplo:</strong>
-                            <div style="margin-top: 10px; background: white; padding: 10px; border-radius: 5px; font-family: monospace;">
+                            <div class="email-example-box">
                                 Usuário: joao.silva@pmrc.rj.gov.br<br>
                                 Senha: SuaSenhaSegura123
                             </div>
@@ -466,67 +609,67 @@
 
         <!-- Seção 5: Recuperação de Senha -->
         <div class="card">
-            <div class="card-header" style="background: linear-gradient(135deg, #17a2b8, #138496);">
+            <div class="card-header card-header-blue">
                 <h5><i class="bi bi-key-fill"></i> Esqueci Minha Senha</h5>
             </div>
             <div class="card-body">
                 <div class="flow-chart">
                     <div class="flow-item">
-                        <strong style="color: var(--primary-color);">1. Clique em</strong>
+                        <strong class="primary-text">1. Clique em</strong>
                         <span class="flow-arrow">→</span>
                         <code>"Esqueci minha senha"</code>
                     </div>
 
                     <div class="flow-item">
-                        <strong style="color: var(--primary-color);">2. Informe</strong>
+                        <strong class="primary-text">2. Informe</strong>
                         <span class="flow-arrow">→</span>
                         <code>seu e-mail cadastrado</code>
                     </div>
 
                     <div class="flow-item">
-                        <strong style="color: var(--primary-color);">3. Clique em</strong>
+                        <strong class="primary-text">3. Clique em</strong>
                         <span class="flow-arrow">→</span>
                         <code>"Enviar Link de Recuperação"</code>
                     </div>
 
                     <div class="flow-item">
-                        <strong style="color: var(--primary-color);">4. Verifique</strong>
+                        <strong class="primary-text">4. Verifique</strong>
                         <span class="flow-arrow">→</span>
                         <code>e-mail (caixa de entrada ou spam)</code>
                     </div>
 
                     <div class="flow-item">
-                        <strong style="color: var(--primary-color);">5. Clique no</strong>
+                        <strong class="primary-text">5. Clique no</strong>
                         <span class="flow-arrow">→</span>
                         <code>link do e-mail</code>
                     </div>
 
                     <div class="flow-item">
-                        <strong style="color: var(--primary-color);">6. Defina</strong>
+                        <strong class="primary-text">6. Defina</strong>
                         <span class="flow-arrow">→</span>
                         <code>sua nova senha</code>
                     </div>
 
                     <div class="flow-item">
-                        <strong style="color: var(--primary-color);">7. Confirme</strong>
+                        <strong class="primary-text">7. Confirme</strong>
                         <span class="flow-arrow">→</span>
                         <code>digitando novamente</code>
                     </div>
 
                     <div class="flow-item">
-                        <strong style="color: var(--primary-color);">8. Clique em</strong>
+                        <strong class="primary-text">8. Clique em</strong>
                         <span class="flow-arrow">→</span>
                         <code>"Redefinir Senha"</code>
                     </div>
 
                     <div class="flow-item success">
-                        <strong style="color: #28a745;">✓ Pronto!</strong>
+                        <strong class="success-text">✓ Pronto!</strong>
                         <span class="flow-arrow">→</span>
                         <code>Faça login com a nova senha</code>
                     </div>
                 </div>
 
-                <div class="alert alert-warning" style="margin-top: 20px;">
+                <div class="alert alert-warning alert-spacing">
                     <i class="bi bi-clock-history"></i> <strong>Importante:</strong> O link é válido por <strong>apenas 1 hora</strong> por segurança!
                 </div>
 
@@ -588,67 +731,67 @@
             <div class="card-body">
                 <div class="email-box">
                     <strong><i class="bi bi-envelope-open"></i> 1. Confirmação de Login</strong>
-                    <p style="margin-top: 10px; margin-bottom: 0;">Contém: Data/hora e IP do acesso</p>
+                    <p class="text-spacing">Contém: Data/hora e IP do acesso</p>
                 </div>
 
                 <div class="email-box">
                     <strong><i class="bi bi-check2-square"></i> 2. Pedido Registrado</strong>
-                    <p style="margin-top: 10px; margin-bottom: 0;">Contém: Protocolo e prazo de resposta (20 dias)</p>
+                    <p class="text-spacing">Contém: Protocolo e prazo de resposta (20 dias)</p>
                 </div>
 
                 <div class="email-box">
                     <strong><i class="bi bi-reply"></i> 3. Resposta do Órgão</strong>
-                    <p style="margin-top: 10px; margin-bottom: 0;">Contém: Informações solicitadas ou motivo da negação</p>
+                    <p class="text-spacing">Contém: Informações solicitadas ou motivo da negação</p>
                 </div>
 
                 <div class="email-box">
                     <strong><i class="bi bi-key"></i> 4. Recuperação de Senha</strong>
-                    <p style="margin-top: 10px; margin-bottom: 0;">Contém: Link único com botão "Redefinir Senha" (válido 1 hora)</p>
+                    <p class="text-spacing">Contém: Link único com botão "Redefinir Senha" (válido 1 hora)</p>
                 </div>
             </div>
         </div>
 
         <!-- Seção 8: Problemas Comuns -->
         <div class="card">
-            <div class="card-header" style="background: linear-gradient(135deg, #6f42c1, #5a32a3);">
+            <div class="card-header card-header-purple">
                 <h5><i class="bi bi-exclamation-circle"></i> Problemas Comuns</h5>
             </div>
             <div class="card-body">
                 <div class="step-box danger">
                     <strong>❌ "E-mail ou CPF inválido"</strong>
-                    <p style="margin-top: 10px; margin-bottom: 0;">Verifique se digitou corretamente ou se está registrado no sistema</p>
+                    <p class="text-spacing">Verifique se digitou corretamente ou se está registrado no sistema</p>
                 </div>
 
                 <div class="step-box danger">
                     <strong>❌ "As senhas não coincidem"</strong>
-                    <p style="margin-top: 10px; margin-bottom: 0;">Digite a mesma senha em ambos os campos</p>
+                    <p class="text-spacing">Digite a mesma senha em ambos os campos</p>
                 </div>
 
                 <div class="step-box danger">
                     <strong>❌ "Senha muito fraca"</strong>
-                    <p style="margin-top: 10px; margin-bottom: 0;">Use mínimo 8 caracteres, inclua maiúsculas, minúsculas e números</p>
+                    <p class="text-spacing">Use mínimo 8 caracteres, inclua maiúsculas, minúsculas e números</p>
                 </div>
 
                 <div class="step-box danger">
                     <strong>❌ "Link expirado"</strong>
-                    <p style="margin-top: 10px; margin-bottom: 0;">Links expiram em 1 hora - solicite um novo</p>
+                    <p class="text-spacing">Links expiram em 1 hora - solicite um novo</p>
                 </div>
 
                 <div class="step-box danger">
                     <strong>❌ "Não recebo o e-mail"</strong>
-                    <p style="margin-top: 10px; margin-bottom: 0;">Verifique spam/lixo, adicione aos contatos e aguarde alguns minutos</p>
+                    <p class="text-spacing">Verifique spam/lixo, adicione aos contatos e aguarde alguns minutos</p>
                 </div>
 
                 <div class="step-box danger">
                     <strong>❌ "Página em branco"</strong>
-                    <p style="margin-top: 10px; margin-bottom: 0;">Atualize a página (F5), limpe cache ou tente outro navegador</p>
+                    <p class="text-spacing">Atualize a página (F5), limpe cache ou tente outro navegador</p>
                 </div>
             </div>
         </div>
 
         <!-- Seção 9: Contato -->
         <div class="card">
-            <div class="card-header" style="background: linear-gradient(135deg, #20c997, #17a2b8);">
+            <div class="card-header card-header-teal">
                 <h5><i class="bi bi-telephone"></i> Contato e Suporte</h5>
             </div>
             <div class="card-body">
@@ -673,53 +816,53 @@
         </div>
 
         <!-- Seção 10: Fluxo Rápido -->
-        <div class="card" style="background: linear-gradient(135deg, #e3f2fd, #f3e5f5); border: 2px solid var(--primary-color);">
+        <div class="card quick-start-card">
             <div class="card-header">
                 <h5><i class="bi bi-lightning-fill"></i> Fluxo Rápido (5 Minutos)</h5>
             </div>
             <div class="card-body">
                 <div class="flow-chart">
-                    <div style="text-align: center; margin-bottom: 20px;">
-                        <p style="font-size: 0.9rem; color: #666;">Siga os passos abaixo para começar em 5 minutos:</p>
+                    <div class="quick-start-intro">
+                        <p class="quick-start-text">Siga os passos abaixo para começar em 5 minutos:</p>
                     </div>
 
-                    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
-                        <div style="flex: 1; min-width: 80px; text-align: center;">
-                            <div style="background: var(--primary-color); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 10px;">1</div>
+                    <div class="flow-steps-container">
+                        <div class="flow-step">
+                            <div class="flow-step-circle">1</div>
                             <small>Login</small>
                         </div>
 
                         <span class="flow-arrow">→</span>
 
-                        <div style="flex: 1; min-width: 80px; text-align: center;">
-                            <div style="background: var(--primary-color); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 10px;">2</div>
+                        <div class="flow-step">
+                            <div class="flow-step-circle">2</div>
                             <small>Registrar</small>
                         </div>
 
                         <span class="flow-arrow">→</span>
 
-                        <div style="flex: 1; min-width: 80px; text-align: center;">
-                            <div style="background: var(--primary-color); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 10px;">3</div>
+                        <div class="flow-step">
+                            <div class="flow-step-circle">3</div>
                             <small>Dashboard</small>
                         </div>
 
                         <span class="flow-arrow">→</span>
 
-                        <div style="flex: 1; min-width: 80px; text-align: center;">
-                            <div style="background: var(--primary-color); color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 10px;">4</div>
+                        <div class="flow-step">
+                            <div class="flow-step-circle">4</div>
                             <small>Novo Pedido</small>
                         </div>
 
                         <span class="flow-arrow">→</span>
 
-                        <div style="flex: 1; min-width: 80px; text-align: center;">
-                            <div style="background: #28a745; color: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; margin: 0 auto 10px;">✓</div>
+                        <div class="flow-step">
+                            <div class="flow-step-circle-success">✓</div>
                             <small>Enviado!</small>
                         </div>
                     </div>
                 </div>
 
-                <div style="margin-top: 20px; text-align: center;">
+                <div class="button-container">
                     <a href="./login.php" class="btn btn-access" target="_blank">
                         <i class="bi bi-box-arrow-up-right"></i> Acessar o Sistema Agora
                     </a>
@@ -731,7 +874,7 @@
         <div class="row mt-5">
             <div class="col-md-6 mb-4">
                 <div class="card">
-                    <div class="card-header" style="background: #28a745;">
+                    <div class="card-header security-header-do">
                         <h5><i class="bi bi-shield-check"></i> Faça Isto</h5>
                     </div>
                     <div class="card-body">
@@ -748,7 +891,7 @@
 
             <div class="col-md-6 mb-4">
                 <div class="card">
-                    <div class="card-header" style="background: #dc3545;">
+                    <div class="card-header security-header-dont">
                         <h5><i class="bi bi-exclamation-triangle"></i> Não Faça Isto</h5>
                     </div>
                     <div class="card-body">
@@ -769,8 +912,8 @@
     <footer>
         <p><strong>E-SIC Rio Claro</strong> - Sistema Eletrônico de Informações ao Cidadão</p>
         <p>Prefeitura Municipal de Rio Claro - RJ</p>
-        <p style="font-size: 0.9rem; margin-top: 20px;">
-            Última atualização: Novembro 3, 2025 | <span style="color: #28a745;">✓ Sistema Operacional</span>
+        <p class="footer-spacing">
+            Última atualização: Novembro 3, 2025 | <span class="success-text">✓ Sistema Operacional</span>
         </p>
     </footer>
 
