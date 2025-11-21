@@ -1,0 +1,7 @@
+Fullstack com Gemini 3 e Antigravity | Vai Matar o VS Code.
+
+Prompt
+
+Criar uma aplicação backend com Express JS e Banco de dados SQlite executado em arquivo local dentro do projeto. Criar CRUD de tarefas (task) para uma aplicação de lista de tarefas.
+A tarefa terá título, descrição, concluída e as datas de criação/Alteracão. Pode desenvolver todo o código em inglês. O nome do projeto é backend. 
+Usando node e as dependencias necessárias para executar o projeto.
