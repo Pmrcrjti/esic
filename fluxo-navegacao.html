@@ -99,6 +99,28 @@
             color: var(--primary-color);
             font-weight: bold;
             font-size: 2rem;
+        }
+
+        .card-header-success {
+            background: linear-gradient(135deg, #28a745, #20c997) !important;
+        }
+
+        .card-header-info {
+            background: linear-gradient(135deg, #17a2b8, #138496) !important;
+        }
+
+        .card-header-danger {
+            background: linear-gradient(135deg, #dc3545, #c82333) !important;
+        }
+
+        .btn-gradient-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .footer-text {
+            font-size: 0.9rem;
+            margin-top: 20px;
             margin: 40px 0 20px 0;
             padding-bottom: 10px;
             border-bottom: 3px solid var(--primary-color);
@@ -290,33 +312,33 @@
     <!-- Main Content -->
     <div class="container">
         <!-- Tabs Navigation -->
-        <ul class="nav nav-tabs" role="tablist">
-            <li class="nav-item" role="presentation">
+        <ul class="nav nav-tabs">
+            <li class="nav-item">
                 <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button">
                     <i class="bi bi-grid"></i> Visão Geral
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
+            <li class="nav-item">
                 <button class="nav-link" id="pages-tab" data-bs-toggle="tab" data-bs-target="#pages" type="button">
                     <i class="bi bi-file-earmark-text"></i> Páginas
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
+            <li class="nav-item">
                 <button class="nav-link" id="flows-tab" data-bs-toggle="tab" data-bs-target="#flows" type="button">
                     <i class="bi bi-diagram-2"></i> Fluxos
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
+            <li class="nav-item">
                 <button class="nav-link" id="navigation-tab" data-bs-toggle="tab" data-bs-target="#navigation" type="button">
                     <i class="bi bi-signpost"></i> Navegação
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
+            <li class="nav-item">
                 <button class="nav-link" id="access-tab" data-bs-toggle="tab" data-bs-target="#access" type="button">
                     <i class="bi bi-shield-check"></i> Controle de Acesso
                 </button>
             </li>
-            <li class="nav-item" role="presentation">
+            <li class="nav-item">
                 <button class="nav-link" id="api-tab" data-bs-toggle="tab" data-bs-target="#api" type="button">
                     <i class="bi bi-code-slash"></i> APIs
                 </button>
@@ -410,7 +432,7 @@
                     <!-- Páginas Públicas -->
                     <div class="col-lg-4 mb-4">
                         <div class="card">
-                            <div class="card-header" style="background: linear-gradient(135deg, #28a745, #20c997);">
+                            <div class="card-header card-header-success">
                                 <h5><i class="bi bi-globe"></i> Páginas Públicas</h5>
                             </div>
                             <div class="card-body">
@@ -429,8 +451,8 @@
                     <!-- Páginas do Cidadão -->
                     <div class="col-lg-4 mb-4">
                         <div class="card">
-                            <div class="card-header" style="background: linear-gradient(135deg, #17a2b8, #138496);">
-                                <h5><i class="bi bi-person-check"></i> Páginas do Cidadão</h5>
+                            <div class="card-header card-header-info">
+                                <h5><i class="bi bi-person-circle"></i> Páginas do Cidadão</h5>
                             </div>
                             <div class="card-body">
                                 <p class="text-muted">Requer autenticação</p>
@@ -446,7 +468,7 @@
                     <!-- Páginas Administrativas -->
                     <div class="col-lg-4 mb-4">
                         <div class="card">
-                            <div class="card-header" style="background: linear-gradient(135deg, #dc3545, #c82333);">
+                            <div class="card-header card-header-danger">
                                 <h5><i class="bi bi-shield-lock"></i> Páginas Administrativas</h5>
                             </div>
                             <div class="card-body">
@@ -824,7 +846,7 @@ stateDiagram-v2
                     <!-- API Cidadãos -->
                     <div class="col-lg-6 mb-4">
                         <div class="card">
-                            <div class="card-header" style="background: linear-gradient(135deg, #17a2b8, #138496);">
+                            <div class="card-header card-header-info">
                                 <h5><i class="bi bi-code-square"></i> API para Cidadãos</h5>
                             </div>
                             <div class="card-body">
@@ -864,8 +886,8 @@ stateDiagram-v2
                     <!-- API Administrativa -->
                     <div class="col-lg-6 mb-4">
                         <div class="card">
-                            <div class="card-header" style="background: linear-gradient(135deg, #dc3545, #c82333);">
-                                <h5><i class="bi bi-shield-lock"></i> API Administrativa</h5>
+                            <div class="card-header card-header-danger">
+                                <h5><i class="bi bi-shield-lock"></i> Administrador</h5>
                             </div>
                             <div class="card-body">
                                 <div class="api-endpoint">
@@ -940,7 +962,7 @@ Cidadão ← Email ← Notificações ← Triggers ← Alterações de Status
         <!-- Link de Retorno -->
         <div class="card mt-4">
             <div class="card-body text-center">
-                <a href="./index.php" class="btn btn-lg" style="background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white;">
+                <a href="./index.php" class="btn btn-lg btn-gradient-primary">
                     <i class="bi bi-house-door"></i> Voltar para o Sistema E-SIC
                 </a>
             </div>
@@ -951,7 +973,7 @@ Cidadão ← Email ← Notificações ← Triggers ← Alterações de Status
     <footer>
         <p><strong>E-SIC Rio Claro</strong> - Sistema Eletrônico de Informações ao Cidadão</p>
         <p>Prefeitura Municipal de Rio Claro - RJ</p>
-        <p style="font-size: 0.9rem; margin-top: 20px;">
+        <p class="footer-text">
             Documentação técnica | Versão 1.0 | Novembro 2025
         </p>
     </footer>

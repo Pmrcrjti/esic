@@ -10,9 +10,60 @@ try {
     $db = Database::getInstance();
     $pdo = $db->getConnection();
 
+    // Processar criação de novo órgão
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'criar_orgao') {
+        try {
+            $nome = trim($_POST['nome']);
+            $sigla = trim($_POST['sigla'] ?? '');
+            $descricao = trim($_POST['descricao'] ?? '');
+            $email = trim($_POST['email'] ?? '');
+            $telefone = trim($_POST['telefone'] ?? '');
+            $endereco = trim($_POST['endereco'] ?? '');
+            $responsavel = trim($_POST['responsavel'] ?? '');
+            $prazo_resposta = (int)($_POST['prazo_resposta'] ?? 20);
+            $ordem_exibicao = (int)($_POST['ordem_exibicao'] ?? 0);
+
+            // Verificar se nome já existe
+            $stmt = $pdo->prepare("SELECT COUNT(*) FROM orgaos WHERE nome = ?");
+            $stmt->execute([$nome]);
+            if ($stmt->fetchColumn() > 0) {
+                $_SESSION['error_message'] = "Já existe um órgão com este nome.";
+            } else {
+                // Inserir órgão
+                $stmt = $pdo->prepare("
+                    INSERT INTO orgaos (nome, sigla, descricao, email, telefone, endereco, responsavel,
+                                      prazo_resposta, ordem_exibicao, ativo, created_at, updated_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())
+                ");
+
+                if ($stmt->execute([
+                    $nome,
+                    $sigla,
+                    $descricao,
+                    $email,
+                    $telefone,
+                    $endereco,
+                    $responsavel,
+                    $prazo_resposta,
+                    $ordem_exibicao
+                ])) {
+                    $_SESSION['success_message'] = "Órgão criado com sucesso!";
+                }
+            }
+            header('Location: admin-configuracoes.php#orgaos');
+            exit;
+        } catch (Exception $e) {
+            $_SESSION['error_message'] = "Erro ao criar órgão: " . $e->getMessage();
+        }
+    }
+
     // Buscar configurações
     $stmt = $pdo->query("SELECT * FROM configuracoes WHERE categoria IN ('email', 'geral') ORDER BY categoria, chave");
     $configuracoes = $stmt->fetchAll();
+
+    // Buscar órgãos
+    $stmt_orgaos = $pdo->query("SELECT * FROM orgaos ORDER BY ordem_exibicao, nome");
+    $orgaos = $stmt_orgaos->fetchAll();
 } catch (Exception $e) {
     $error = $e->getMessage();
 }
@@ -80,10 +131,27 @@ try {
     </nav>
 
     <div class="container mt-4">
+        <!-- Mensagens -->
+        <?php if (isset($_SESSION['success_message'])): ?>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="bi bi-check-circle me-2"></i><?= $_SESSION['success_message'] ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['success_message']); ?>
+        <?php endif; ?>
+
+        <?php if (isset($_SESSION['error_message'])): ?>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="bi bi-exclamation-triangle me-2"></i><?= $_SESSION['error_message'] ?>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            <?php unset($_SESSION['error_message']); ?>
+        <?php endif; ?>
+
         <div class="row">
             <div class="col-12">
                 <h2 class="text-primary fw-bold mb-4">
-                    <i class="bi bi-envelope-gear"></i> Configurações de Email e Notificações
+                    <i class="bi bi-gear"></i> Configurações do Sistema
                 </h2>
             </div>
         </div>
@@ -94,7 +162,12 @@ try {
         <!-- Tabs -->
         <ul class="nav nav-tabs mb-4" role="tablist">
             <li class="nav-item" role="presentation">
-                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#smtp" type="button">
+                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#orgaos" type="button">
+                    <i class="bi bi-building"></i> Órgãos
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#smtp" type="button">
                     <i class="bi bi-server"></i> Servidor SMTP
                 </button>
             </li>
@@ -111,8 +184,91 @@ try {
         </ul>
 
         <div class="tab-content">
+            <!-- Órgãos -->
+            <div class="tab-pane fade show active" id="orgaos">
+                <div class="card">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">Gerenciar Órgãos e Secretarias</h5>
+                        <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalNovoOrgao">
+                            <i class="bi bi-plus-lg"></i> Novo Órgão
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Ordem</th>
+                                        <th>Nome</th>
+                                        <th>Sigla</th>
+                                        <th>E-mail</th>
+                                        <th>Telefone</th>
+                                        <th>Prazo (dias)</th>
+                                        <th>Status</th>
+                                        <th class="text-center">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php if (empty($orgaos)): ?>
+                                        <tr>
+                                            <td colspan="8" class="text-center py-4 text-muted">
+                                                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                                Nenhum órgão cadastrado
+                                            </td>
+                                        </tr>
+                                    <?php else: ?>
+                                        <?php foreach ($orgaos as $orgao): ?>
+                                            <tr>
+                                                <td><?= $orgao['ordem_exibicao'] ?? 0 ?></td>
+                                                <td>
+                                                    <strong><?= htmlspecialchars($orgao['nome']) ?></strong>
+                                                    <?php if ($orgao['responsavel']): ?>
+                                                        <br><small class="text-muted">
+                                                            <i class="bi bi-person"></i> <?= htmlspecialchars($orgao['responsavel']) ?>
+                                                        </small>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td>
+                                                    <?php if ($orgao['sigla']): ?>
+                                                        <span class="badge bg-secondary"><?= htmlspecialchars($orgao['sigla']) ?></span>
+                                                    <?php else: ?>
+                                                        <span class="text-muted">-</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td><?= htmlspecialchars($orgao['email'] ?? '-') ?></td>
+                                                <td><?= htmlspecialchars($orgao['telefone'] ?? '-') ?></td>
+                                                <td><?= $orgao['prazo_resposta'] ?? 20 ?></td>
+                                                <td>
+                                                    <?php if ($orgao['ativo']): ?>
+                                                        <span class="badge bg-success">Ativo</span>
+                                                    <?php else: ?>
+                                                        <span class="badge bg-secondary">Inativo</span>
+                                                    <?php endif; ?>
+                                                </td>
+                                                <td class="text-center">
+                                                    <a href="admin-editar-orgao.php?id=<?= $orgao['id'] ?>"
+                                                        class="btn btn-sm btn-info" title="Editar">
+                                                        <i class="bi bi-pencil"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Importante:</strong> Os órgãos inativos não aparecerão como opção ao criar novos pedidos.
+                    A ordem de exibição define a sequência em que aparecem nos formulários.
+                </div>
+            </div>
+
             <!-- SMTP -->
-            <div class="tab-pane fade show active" id="smtp">
+            <div class="tab-pane fade" id="smtp">
                 <div class="card">
                     <div class="card-header bg-white">
                         <h5 class="mb-0">Configurações do Servidor SMTP</h5>
@@ -313,9 +469,112 @@ try {
         </div>
     </div>
 
+    <!-- Modal Novo Órgão -->
+    <div class="modal fade" id="modalNovoOrgao" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-building me-2"></i>Novo Órgão</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="POST">
+                    <input type="hidden" name="action" value="criar_orgao">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-8 mb-3">
+                                <label for="nome" class="form-label">Nome do Órgão <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nome" name="nome" required>
+                                <small class="text-muted">Ex: Secretaria Municipal de Saúde</small>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label for="sigla" class="form-label">Sigla</label>
+                                <input type="text" class="form-control" id="sigla" name="sigla" maxlength="10">
+                                <small class="text-muted">Ex: SMS</small>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="descricao" class="form-label">Descrição</label>
+                            <textarea class="form-control" id="descricao" name="descricao" rows="2"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="email" class="form-label">E-mail</label>
+                                <input type="email" class="form-control" id="email" name="email">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="telefone" class="form-label">Telefone</label>
+                                <input type="tel" class="form-control" id="telefone" name="telefone" placeholder="(00) 0000-0000">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="endereco" class="form-label">Endereço</label>
+                            <textarea class="form-control" id="endereco" name="endereco" rows="2"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="responsavel" class="form-label">Responsável</label>
+                            <input type="text" class="form-control" id="responsavel" name="responsavel">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="prazo_resposta" class="form-label">Prazo de Resposta (dias)</label>
+                                <input type="number" class="form-control" id="prazo_resposta" name="prazo_resposta"
+                                    value="20" min="1" max="60">
+                                <small class="text-muted">Padrão: 20 dias</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="ordem_exibicao" class="form-label">Ordem de Exibição</label>
+                                <input type="number" class="form-control" id="ordem_exibicao" name="ordem_exibicao"
+                                    value="0" min="0">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Criar Órgão
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="assets/js/main.js"></script>
     <script>
+        // Máscara de Telefone para o modal
+        document.getElementById('telefone')?.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                if (value.length <= 10) {
+                    value = value.replace(/(\d{2})(\d)/, '($1) $2');
+                    value = value.replace(/(\d{4})(\d)/, '$1-$2');
+                } else {
+                    value = value.replace(/(\d{2})(\d)/, '($1) $2');
+                    value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                }
+                e.target.value = value;
+            }
+        });
+
+        // Se houver hash na URL, ativar a aba correspondente
+        window.addEventListener('DOMContentLoaded', function() {
+            const hash = window.location.hash;
+            if (hash) {
+                const tab = document.querySelector(`button[data-bs-target="${hash}"]`);
+                if (tab) {
+                    const bsTab = new bootstrap.Tab(tab);
+                    bsTab.show();
+                }
+            }
+            carregarConfiguracoes();
+        });
+
         // Carregar configurações ao inicializar
         window.addEventListener('DOMContentLoaded', carregarConfiguracoes);
 

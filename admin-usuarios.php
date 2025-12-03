@@ -114,6 +114,43 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                 $stmt->execute([$id]);
                 $_SESSION['success_message'] = "Usuário excluído com sucesso!";
                 break;
+
+            case 'editar':
+                $id = $_POST['id'];
+                $nome = trim($_POST['nome']);
+                $email = trim($_POST['email']);
+                $cpf = isset($_POST['cpf']) ? preg_replace('/[^0-9]/', '', $_POST['cpf']) : null;
+                $perfil = $_POST['perfil'];
+                $orgao_id = $_POST['orgao_id'];
+                $telefone = trim($_POST['telefone'] ?? '');
+
+                // Verificar se email já existe em outro usuário
+                $stmt = $pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE email = ? AND id != ?");
+                $stmt->execute([$email, $id]);
+                if ($stmt->fetchColumn() > 0) {
+                    $_SESSION['error_message'] = "Este e-mail já está cadastrado em outro usuário.";
+                    header('Location: admin-usuarios.php');
+                    exit;
+                }
+
+                // Atualizar dados
+                $sql = "UPDATE usuarios SET nome = ?, email = ?, cpf = ?, perfil = ?, orgao_id = ?, telefone = ?";
+                $params = [$nome, $email, $cpf, $perfil, $orgao_id, $telefone];
+
+                // Se senha foi informada, atualizar também
+                if (!empty($_POST['senha'])) {
+                    $senha = password_hash($_POST['senha'], PASSWORD_DEFAULT);
+                    $sql .= ", senha = ?";
+                    $params[] = $senha;
+                }
+
+                $sql .= " WHERE id = ?";
+                $params[] = $id;
+
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute($params);
+                $_SESSION['success_message'] = "Usuário atualizado com sucesso!";
+                break;
         }
         header('Location: admin-usuarios.php');
         exit;
@@ -361,6 +398,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                                         <td><?= date('d/m/Y', strtotime($usuario['created_at'])) ?></td>
                                         <td class="text-center">
                                             <div class="btn-group btn-group-sm" role="group">
+                                                <button type="button" class="btn btn-info" title="Editar" data-bs-toggle="modal" data-bs-target="#modalEditarUsuario" onclick="preencherFormularioEdicao(<?= htmlspecialchars(json_encode($usuario)) ?>)">
+                                                    <i class="bi bi-pencil"></i>
+                                                </button>
                                                 <?php if ($usuario['ativo']): ?>
                                                     <form method="POST" class="d-inline" onsubmit="return confirm('Desativar este usuário?')">
                                                         <input type="hidden" name="action" value="desativar">
@@ -473,8 +513,91 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
         </div>
     </div>
 
+    <!-- Modal Editar Usuário -->
+    <div class="modal fade" id="modalEditarUsuario" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Editar Usuário</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form method="POST">
+                    <input type="hidden" name="action" value="editar">
+                    <input type="hidden" name="id" id="edit_id">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_nome" class="form-label">Nome Completo <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="edit_nome" name="nome" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_email" class="form-label">E-mail <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" id="edit_email" name="email" required>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_cpf" class="form-label">CPF</label>
+                                <input type="text" class="form-control" id="edit_cpf" name="cpf" maxlength="14" placeholder="000.000.000-00">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_telefone" class="form-label">Telefone</label>
+                                <input type="tel" class="form-control" id="edit_telefone" name="telefone" placeholder="(00) 00000-0000">
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_senha" class="form-label">Nova Senha</label>
+                                <input type="password" class="form-control" id="edit_senha" name="senha" minlength="6">
+                                <small class="text-muted">Deixe em branco para manter a senha atual</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_orgao_id" class="form-label">Órgão/Setor <span class="text-danger">*</span></label>
+                                <select class="form-select" id="edit_orgao_id" name="orgao_id" required>
+                                    <option value="">Selecione...</option>
+                                    <?php foreach ($orgaos as $orgao): ?>
+                                        <option value="<?= $orgao['id'] ?>"><?= htmlspecialchars($orgao['nome']) ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="edit_perfil" class="form-label">Perfil de Acesso <span class="text-danger">*</span></label>
+                                <select class="form-select" id="edit_perfil" name="perfil" required>
+                                    <option value="">Selecione...</option>
+                                    <option value="administrador">Administrador</option>
+                                    <option value="operador">Operador</option>
+                                    <option value="consulta">Consulta</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-lg"></i> Salvar Alterações
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        // Preencher formulário de edição
+        function preencherFormularioEdicao(usuario) {
+            document.getElementById('edit_id').value = usuario.id;
+            document.getElementById('edit_nome').value = usuario.nome;
+            document.getElementById('edit_email').value = usuario.email;
+            document.getElementById('edit_cpf').value = usuario.cpf || '';
+            document.getElementById('edit_telefone').value = usuario.telefone || '';
+            document.getElementById('edit_orgao_id').value = usuario.orgao_id || '';
+            document.getElementById('edit_perfil').value = usuario.perfil || '';
+            document.getElementById('edit_senha').value = ''; // Limpar campo senha
+        }
+
         // Máscara de CPF
         document.getElementById('cpf').addEventListener('input', function(e) {
             let value = e.target.value.replace(/\D/g, '');
@@ -488,6 +611,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
         // Máscara de Telefone
         document.getElementById('telefone').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                value = value.replace(/(\d{2})(\d)/, '($1) $2');
+                value = value.replace(/(\d{5})(\d)/, '$1-$2');
+                e.target.value = value;
+            }
+        });
+
+        // Máscaras para modal de edição
+        document.getElementById('edit_cpf').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length <= 11) {
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d)/, '$1.$2');
+                value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+                e.target.value = value;
+            }
+        });
+
+        document.getElementById('edit_telefone').addEventListener('input', function(e) {
             let value = e.target.value.replace(/\D/g, '');
             if (value.length <= 11) {
                 value = value.replace(/(\d{2})(\d)/, '($1) $2');
