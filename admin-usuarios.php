@@ -4,6 +4,7 @@ session_start();
 // Incluir dependências
 require_once 'app/config/Database.php';
 require_once 'app/middleware/AuthMiddleware.php';
+require_once 'app/helpers/CpfCnpjValidator.php';
 
 // Verificar autenticação e se é administrador
 AuthMiddleware::requireAdmin();
@@ -63,12 +64,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
         if ($stmt->fetchColumn() > 0) {
             $error_message = "Este e-mail já está cadastrado no sistema.";
         }
-        // Verificar se CPF já existe (se informado)
+        // Verificar e validar CPF (se informado)
         elseif ($cpf) {
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE cpf = ?");
-            $stmt->execute([$cpf]);
-            if ($stmt->fetchColumn() > 0) {
-                $error_message = "Este CPF já está cadastrado no sistema.";
+            $validacao = CpfCnpjValidator::validar($cpf);
+            if (!$validacao['valido']) {
+                $error_message = $validacao['mensagem'] . '. Por favor, informe um CPF válido.';
+            } else {
+                $stmt = $pdo->prepare("SELECT COUNT(*) FROM usuarios WHERE cpf = ?");
+                $stmt->execute([$cpf]);
+                if ($stmt->fetchColumn() > 0) {
+                    $error_message = "Este CPF já está cadastrado no sistema.";
+                }
             }
         }
 
@@ -131,6 +137,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
                     $_SESSION['error_message'] = "Este e-mail já está cadastrado em outro usuário.";
                     header('Location: admin-usuarios.php');
                     exit;
+                }
+
+                // Validar CPF se informado
+                if ($cpf) {
+                    $validacao = CpfCnpjValidator::validar($cpf);
+                    if (!$validacao['valido']) {
+                        $_SESSION['error_message'] = $validacao['mensagem'] . '. Por favor, informe um CPF válido.';
+                        header('Location: admin-usuarios.php');
+                        exit;
+                    }
                 }
 
                 // Atualizar dados

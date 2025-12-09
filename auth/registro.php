@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/../app/config/Database.php';
+require_once __DIR__ . '/../app/helpers/CpfCnpjValidator.php';
 $success_message = '';
 $error_message = '';
 // Gera um token CSRF simples se não existir
@@ -14,8 +15,8 @@ if (!function_exists('url')) {
     {
         // Mapeamento de rotas para arquivos reais
         $routes = [
-            '/auth/login' => '/login.php',
-            '/auth/registro' => '/auth/registro.php',
+            '/auth/login' => '/esic/login.php',
+            '/auth/registro' => '/esic/auth/registro.php',
             '/termos' => '#',
             '/privacidade' => '#',
         ];
@@ -50,23 +51,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (strlen($senha) < 8) {
         $error_message = 'A senha deve ter pelo menos 8 caracteres.';
     } else {
-        // Conectar ao banco
-        $db = Database::getInstance();
-        $pdo = $db->getConnection();
-        // Verifica se já existe
-        $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE email = ? OR cpf = ?');
-        $stmt->execute([$email, $cpf]);
-        if ($stmt->fetch()) {
-            $error_message = 'Já existe um usuário com este e-mail ou CPF.';
+        // Valida CPF/CNPJ com validador robusto
+        $validacao = CpfCnpjValidator::validar($cpf);
+        if (!$validacao['valido']) {
+            $error_message = $validacao['mensagem'] . '. Por favor, informe um documento válido.';
         } else {
-            $hash = password_hash($senha, PASSWORD_DEFAULT);
-            $stmt = $pdo->prepare('INSERT INTO usuarios (nome, cpf, email, senha, tipo, ativo) VALUES (?, ?, ?, ?, ?, 1)');
-            $tipo = $tipo_pessoa === 'fisica' ? 'cidadao' : 'empresa';
-            if ($stmt->execute([$nome, $cpf, $email, $hash, $tipo])) {
-                $success_message = 'Cadastro realizado com sucesso! Você já pode fazer login.';
-                $old_data = [];
+            // Conectar ao banco
+            $db = Database::getInstance();
+            $pdo = $db->getConnection();
+            // Verifica se já existe
+            $stmt = $pdo->prepare('SELECT id FROM usuarios WHERE email = ? OR cpf = ?');
+            $stmt->execute([$email, $cpf]);
+            if ($stmt->fetch()) {
+                $error_message = 'Já existe um usuário com este e-mail ou CPF.';
             } else {
-                $error_message = 'Erro ao cadastrar. Tente novamente.';
+                $hash = password_hash($senha, PASSWORD_DEFAULT);
+                $stmt = $pdo->prepare('INSERT INTO usuarios (nome, cpf, email, senha, tipo, ativo) VALUES (?, ?, ?, ?, ?, 1)');
+                $tipo = $tipo_pessoa === 'fisica' ? 'cidadao' : 'empresa';
+                if ($stmt->execute([$nome, $cpf, $email, $hash, $tipo])) {
+                    $success_message = 'Cadastro realizado com sucesso! Você já pode fazer login.';
+                    $old_data = [];
+                } else {
+                    $error_message = 'Erro ao cadastrar. Tente novamente.';
+                }
             }
         }
     }
@@ -88,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <header class="py-3 bg-primary text-white mb-4">
         <div class="container d-flex justify-content-between align-items-center">
             <span class="fw-bold fs-4">E-SIC Rio Claro</span>
-            <a href="../login.php" class="btn btn-outline-light btn-sm">Voltar para Login</a>
+            <a href="../esic/login.php" class="btn btn-outline-light btn-sm">Voltar para Login</a>
         </div>
     </header>
     <main>
@@ -100,12 +107,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Remove botões Google e Gov.br
         $conteudo = preg_replace('/<div class="row g-2 mb-4">.*?<\/div>\s*/s', '', $conteudo);
         // Corrige link "Faça login" - procura pelo padrão real após renderização
-        $conteudo = str_replace('href="/auth/login"', 'href="../login.php"', $conteudo);
+        $conteudo = str_replace('href="/esic/login"', 'href="../esic/login.php"', $conteudo);
         // Torna CPF/CNPJ obrigatório e valida
         $conteudo = preg_replace('/<input type="text" class="form-control" id="cpf" name="cpf"/', '<input type="text" class="form-control" id="cpf" name="cpf" required', $conteudo);
         $conteudo = preg_replace('/<input type="text" class="form-control" id="cnpj" name="cnpj"/', '<input type="text" class="form-control" id="cnpj" name="cnpj" required', $conteudo);
         // Corrige action do formulário para POST local
-        $conteudo = preg_replace('/<form([^>]*)action=\"[^\"]*\"/', '<form$1action="/auth/registro.php"', $conteudo);
+        $conteudo = preg_replace('/<form([^>]*)action=\"[^\"]*\"/', '<form$1action="/esic/auth/registro.php"', $conteudo);
         echo $conteudo;
         ?>
     </main>
