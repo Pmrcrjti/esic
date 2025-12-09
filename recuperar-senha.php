@@ -55,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
                 // Enviar e-mail com link de recuperação
                 try {
                     $emailSender = new Email();
-                    $reset_link = "https://" . $_SERVER['HTTP_HOST'] . "/recuperar-senha.php?token=" . $token;
+                    $reset_link = "https://" . $_SERVER['HTTP_HOST'] . "/esic/recuperar-senha.php?token=" . $token;
 
                     $emailSender->sendPasswordReset(
                         $email,
