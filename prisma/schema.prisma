@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CADASTRADO
+  ADMINISTRADOR
+  SERVIDOR
+}
+
+enum RequestStatus {
+  AGUARDANDO
+  EM_ANALISE
+  RESPONDIDO
+  NEGADO
+  RECURSO
+  ENCERRADO
+}
+
+model User {
+  id        String   @id @default(cuid())
+  nome      String
+  email     String   @unique
+  cpfCnpj   String   @unique
+  password  String
+  role      UserRole @default(CADASTRADO)
+  telefone  String?
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pedidos      Pedido[]
+  tramitacoes  Tramitacao[]
+}
+
+model Orgao {
+  id        String   @id @default(cuid())
+  nome      String
+  sigla     String   @unique
+  ativo     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  pedidos   Pedido[]
+}
+
+model Pedido {
+  id               String        @id @default(cuid())
+  protocolo        String        @unique
+  assunto          String
+  descricao        String
+  status           RequestStatus @default(AGUARDANDO)
+  formaRecebimento String
+
+  // Relacionamentos
+  requerenteId     String
+  requerente       User          @relation(fields: [requerenteId], references: [id])
+  orgaoId          String
+  orgao            Orgao         @relation(fields: [orgaoId], references: [id])
+
+  dataLimite       DateTime
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  tramitacoes      Tramitacao[]
+  anexos           Anexo[]
+}
+
+model Tramitacao {
+  id            String   @id @default(cuid())
+  pedidoId      String
+  pedido        Pedido   @relation(fields: [pedidoId], references: [id])
+  
+  usuarioId     String
+  usuario       User     @relation(fields: [usuarioId], references: [id])
+
+  statusNovo    RequestStatus
+  observacoes   String?
+  createdAt     DateTime @default(now())
+}
+
+model Anexo {
+  id            String   @id @default(cuid())
+  pedidoId      String
+  pedido        Pedido   @relation(fields: [pedidoId], references: [id])
+
+  nomeOriginal  String
+  nomeArquivo   String
+  mimeType      String
+  tamanho       Int
+
+  createdAt     DateTime @default(now())
+}
